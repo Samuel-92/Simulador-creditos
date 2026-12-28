@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<!-- Este archivo no contiene datos personales ni claves. La configuración de Firebase se pega dentro de la app y queda solo en el navegador. -->
+<!-- Este archivo no contiene datos personales. La configuración web de Firebase va en firebase-config.js; los datos los protegen las reglas de Firestore. -->
+<script>try{var _t=localStorage.getItem("simulador-credito-tema");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -266,21 +267,80 @@ tr.miss td{background:color-mix(in srgb,var(--neg) 14%,var(--surface)) !importan
 .legend i.q{width:11px;height:11px;border:0;border-radius:3px;vertical-align:-1px} .legend .c1{background:var(--c1)} .legend .c2{background:var(--c2)} .legend .c3{background:var(--c3)}
 .legend i.s{border-top:2px dashed var(--muted)} .legend i.c{border-top:2px dashed var(--amber)}
 @media (prefers-reduced-motion:no-preference){.credcard{transition:border-color .15s,transform .15s}.credcard:hover{transform:translateY(-1px)}}
-.hbtn.cloud.err{background:#fff;color:#B23A22;border-color:#fff}
-.csec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;display:flex;flex-direction:column;gap:12px}
-.csec h3{font-size:16px}
-.csec p{margin:0;font-size:13.5px;color:var(--muted)}
-.csec .btn{width:100%}
-.csec textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;color:var(--ink);font:13px var(--font-mono);width:100%;min-height:110px;resize:vertical}
-.csec pre{margin:0 0 10px;padding:10px;border-radius:10px;background:var(--soft);font:11.5px/1.5 var(--font-mono);overflow:auto;white-space:pre}
+button.pill{border:0;cursor:pointer;min-height:32px} button.pill.err{background:#fff;color:#B23A22}
 .cmsg{margin:0;font-size:13.5px;color:var(--pos);overflow-wrap:anywhere}
 .cmsg.bad{color:var(--neg)}
 .cmsg:empty{display:none}
+:root[data-theme="light"]{color-scheme:light}
+nav{display:flex} nav button{flex:1 1 auto;padding-inline:3px}
+@media (min-width:900px){nav button{flex:none;padding-inline:12px}}
+body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px 16px;--h1:#0B7A63;--h2:#1B8FA8;--k:var(--accent)}
+.gcard{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 24px 50px -30px rgba(19,36,31,.45)}
+.ghead{padding:24px 22px 20px;background:linear-gradient(135deg,var(--h1),var(--h2))}
+.ghead h1{font-size:27px}
+.gbody{padding:20px 22px 22px} .gbody p{margin:0} .gbody h2{font-size:18px}
+.gform{display:flex;flex-direction:column;gap:12px}
+.gform textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;color:var(--ink);font:16px var(--font-mono);width:100%;min-height:120px;resize:vertical}
+.gform .btn{width:100%;min-height:46px}
+.btn:disabled{opacity:.6;cursor:default}
+.lnk{background:none;border:0;padding:6px 0;font-size:13.5px;font-weight:600;color:var(--k);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.aj{display:flex;flex-direction:column;gap:12px} .aj h2,.aj p{margin:0} .aj .btn{align-self:flex-start}
+.aj .auser{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.aj code{font-family:var(--font-mono);font-size:12.5px;overflow-wrap:anywhere}
+.aj pre{margin:0 0 10px;padding:10px;border-radius:10px;background:var(--soft);font:11.5px/1.5 var(--font-mono);overflow:auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.seg button{border:0;background:none;border-radius:10px;padding:10px 8px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;min-height:42px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(19,36,31,.18)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;max-width:460px;margin-inline:auto;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--surface);font-size:14px;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+.readonly [data-act="markDue"],.readonly [data-act="clearAll"],.readonly [data-act="fillGap"],.readonly [data-act="goalMake"]{display:none}
+.readonly .f input:disabled,.readonly .f select:disabled,.readonly .rowin:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink);background:var(--soft)}
+.go:disabled,.readonly .chip{cursor:default}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-tab="ajustes"]{--k:#A3B4D6}}
+:root[data-theme="dark"] body[data-tab="ajustes"]{--k:#A3B4D6}
 </style>
 </head>
 <body>
 
-<div class="app">
+<div id="gate" class="gate">
+  <div class="gcard">
+    <div class="ghead"><p class="eyebrow">Real contra plan</p><h1>Simulador de crédito</h1></div>
+    <div class="gbody">
+      <div id="g-wait"><p id="gWaitT" role="status">Conectando…</p></div>
+
+      <div id="g-login" hidden>
+        <div class="chips" role="group" aria-label="Entrar o crear cuenta"><button type="button" class="chip" data-act="gMode" data-m="in" aria-pressed="true">Iniciar sesión</button><button type="button" class="chip" data-act="gMode" data-m="up" aria-pressed="false">Crear cuenta</button></div>
+        <form id="gForm" class="gform">
+          <label class="f">Usuario o correo<input id="gUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100"></label>
+          <label class="f">Contraseña<input id="gPass" type="password" autocomplete="current-password" maxlength="100"></label>
+          <label class="f" id="gPass2L" hidden>Repite la contraseña<input id="gPass2" type="password" autocomplete="new-password" maxlength="100"></label>
+          <button type="button" class="lnk" data-act="gShow">Mostrar contraseña</button>
+          <p id="gMsg" class="cmsg bad" role="alert"></p>
+          <button type="submit" class="btn primary" id="gGo">Entrar</button>
+          <button type="button" class="lnk" id="gForgot" data-act="gForgot">Olvidé mi contraseña</button>
+          <div id="gUpNote" hidden><p class="hint" style="margin:0">Si te registras con tu correo podrás recuperar la contraseña; si usas solo un usuario, no. Tus simulaciones son privadas frente a los demás usuarios, pero quien administra esta página puede verlas en la base de datos.</p></div>
+        </form>
+        <button type="button" class="lnk onlylocal" data-act="cfgForget" hidden>Cambiar la configuración de Firebase</button>
+      </div>
+
+      <div id="g-setup" class="gform" hidden>
+        <h2>Conectar con Firebase</h2>
+        <p class="hint" style="margin:0">Este paso es solo para quien administra la página. Pega la configuración una vez; después, en Ajustes, descargas un archivo para subirlo a GitHub y nadie más verá esta pantalla.</p>
+        <label class="f">Pega aquí tu firebaseConfig<textarea id="cCfg" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  appId: &quot;…&quot;&#10;};"></textarea></label>
+        <p id="gMsg2" class="cmsg bad" role="alert"></p>
+        <button type="button" class="btn primary" data-act="cfgSave">Guardar y conectar</button>
+      </div>
+
+      <div id="g-err" class="gform" hidden>
+        <p id="gErrT" role="alert"></p>
+        <button type="button" class="btn primary" data-act="gRetry">Reintentar</button>
+        <button type="button" class="lnk onlylocal" data-act="cfgForget" hidden>Cambiar la configuración de Firebase</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
   <nav id="nav" aria-label="Secciones">
     <div class="brand">Mi crédito<small>Real contra plan</small></div>
     <button data-act="tab" data-tab="sims"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Simulaciones</span></button>
@@ -288,11 +348,12 @@ tr.miss td{background:color-mix(in srgb,var(--neg) 14%,var(--surface)) !importan
     <button data-act="tab" data-tab="gen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>General</span></button>
     <button data-act="tab" data-tab="tit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1-2.4 3-3.5 5.5-3.5s4.5 1.1 5.5 3.5"/></svg><span>Titular</span></button>
     <button data-act="tab" data-tab="otr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>Persona 2</span></button>
+    <button data-act="tab" data-tab="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/></svg><span>Ajustes</span></button>
   </nav>
   <main>
     <header class="top">
       <div><p class="eyebrow" id="eyebrow"></p><h1 id="title"></h1></div>
-      <div class="top-r"><button id="cloudBtn" class="hbtn cloud" type="button" data-act="cloud">☁ Local</button><button id="pdfBtn" class="hbtn" type="button" data-act="pdf">⬇ PDF</button><button id="pinBtn" class="hbtn" type="button" aria-pressed="false">📌 Fijar</button></div>
+      <div class="top-r"><span id="roPill" class="pill" hidden>Solo lectura</span><button id="cloudPill" class="pill" type="button" data-act="tab" data-tab="ajustes" hidden></button><button id="themeBtn" class="hbtn" type="button" data-act="theme">🌙 Modo noche</button><button id="pdfBtn" class="hbtn" type="button" data-act="pdf">⬇ PDF</button><button id="pinBtn" class="hbtn" type="button" aria-pressed="false">📌 Fijar</button></div>
     </header>
 
     <div class="stack">
@@ -340,7 +401,7 @@ tr.miss td{background:color-mix(in srgb,var(--neg) 14%,var(--surface)) !importan
               <li>Elige si es un crédito general o con subcréditos y ponles nombre. En la pestaña de cada subcrédito (o en <b>Registro</b> si no hay subcréditos), marca cada cuota cuando la pagues con el botón ✓. Si pagaste un valor distinto al programado, escríbelo en «Pago real» (total, con seguro y gastos).</li>
               <li>Escribe en «Abono a capital» los abonos extra, hechos o planeados.</li>
               <li>La pestaña <b>General</b> suma los subcréditos y los compara con el plan del banco: saldo, intereses, plazo y total pagado.</li>
-              <li>Con el botón ☁ de arriba conectas Firebase para ver lo mismo en todos tus dispositivos, y descargas o importas un respaldo.</li>
+              <li>Todo se guarda en tu cuenta: entra con tu usuario en otro dispositivo y verás lo mismo. En <b>Ajustes</b> cierras sesión y descargas o importas un respaldo.</li>
             </ol>
             <p class="hint" style="margin-top:0">El seguro y los gastos son del crédito completo y se reparten cada mes entre los subcréditos según el saldo de cada uno. Si pagas menos que el interés más seguro y gastos, el interés que falta pasa a la cuota siguiente. Si no escribes «Pago real», una cuota marcada se toma por su valor programado.</p>
           </details>
@@ -349,6 +410,53 @@ tr.miss td{background:color-mix(in srgb,var(--neg) 14%,var(--surface)) !importan
       <div class="view" id="v-gen" hidden></div>
       <div class="view" id="v-otr" hidden></div>
       <div class="view" id="v-tit" hidden></div>
+      <div class="view" id="v-ajustes" hidden>
+        <div class="stack" style="margin-top:0">
+          <p id="cloudMsg" class="cmsg" role="alert"></p>
+          <div id="aNoRules" class="notice warn" hidden><b>Falta publicar las reglas nuevas en Firebase.</b> Mientras tanto no se puede abrir el espacio Principal. Cópialas más abajo, en «Compartir la página».</div>
+          <section class="card aj">
+            <h2>Tu cuenta</h2>
+            <p class="auser" id="aUser"></p>
+            <p class="hint" id="aRole"></p>
+            <p class="hint" id="aStatus" role="status"></p>
+            <button type="button" class="btn" id="aRetry" data-act="cloudRetry">Reintentar</button>
+            <button type="button" class="btn" id="aReset" data-act="aReset">Cambiar contraseña por correo</button>
+            <button type="button" class="btn danger" id="aOut" data-act="cloudOut">Cerrar sesión</button>
+            <p class="hint">Código de tu cuenta (UID): <code id="aUid"></code> <button type="button" class="lnk" data-act="aCopyUid">Copiar</button></p>
+          </section>
+          <section class="card aj">
+            <h2>Respaldo</h2>
+            <p class="hint">Guarda o recupera las simulaciones del espacio que tienes abierto. El archivo contiene los datos del crédito: guárdalo en un lugar privado y no lo subas a GitHub.</p>
+            <button type="button" class="btn" data-act="cloudExport">Descargar respaldo</button>
+            <button type="button" class="btn" id="aImport" data-act="cloudImport">Importar respaldo</button>
+            <input id="cFile" type="file" accept=".json,application/json" hidden>
+          </section>
+          <section class="card aj" id="aAdmin">
+            <h2>Compartir la página</h2>
+            <div id="aFile" class="aj">
+              <p class="hint">Para que otras personas entren sin pegar la configuración, descarga este archivo y súbelo a GitHub en la misma carpeta que index.html.</p>
+              <button type="button" class="btn primary" data-act="cfgFile">Descargar firebase-config.js</button>
+              <button type="button" class="btn" data-act="cfgForget">Cambiar la configuración de Firebase</button>
+            </div>
+            <details class="det">
+              <summary>Autorizar a alguien para ver el espacio Principal</summary>
+              <ol>
+                <li>En Firebase, Authentication, pestaña Users, toca <b>Agregar usuario</b> y escribe su correo y una contraseña. Si ya se registró, búscalo en la lista.</li>
+                <li>Copia su <b>UID de usuario</b>.</li>
+                <li>En Firestore, abre la colección <b>autorizados</b> (créala si no existe) y agrega un documento cuyo ID sea ese UID.</li>
+                <li>Ponle un campo <b>rol</b>, de tipo string: <b>ver</b> para que solo mire, <b>editar</b> para que también cambie.</li>
+              </ol>
+              <p class="hint" style="margin-top:0">Para quitarle el acceso, borra ese documento. Las demás personas que se registren solo ven su propio espacio.</p>
+            </details>
+            <details class="det">
+              <summary>Reglas de Firestore</summary>
+              <pre class="rules"></pre>
+              <button type="button" class="btn small" data-act="copyRules" style="margin-bottom:12px">Copiar reglas</button>
+              <p class="hint" style="margin-top:0">Se publican en Firestore, pestaña Reglas. Si el proyecto lo usa otra app, no borres sus reglas: agrega estos bloques dentro de las que ya existen.</p>
+            </details>
+          </section>
+        </div>
+      </div>
     </div>
   </main>
 </div>
@@ -379,75 +487,9 @@ tr.miss td{background:color-mix(in srgb,var(--neg) 14%,var(--surface)) !importan
     <div class="actions"><button type="button" class="btn" data-act="closePdf">Cancelar</button><button type="button" class="btn primary" id="pdfGo" data-act="pdfGo">Descargar PDF</button></div>
   </div>
 </div>
-<div id="cloudSheet" class="sheet" hidden>
-  <div class="sheet-bg" data-act="closeCloud"></div>
-  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="cloudTitle">
-    <h2 id="cloudTitle">Nube y respaldo</h2>
-    <p class="sub" id="cloudStatus" role="status"></p>
-    <p id="cloudMsg" class="cmsg" role="alert"></p>
-    <button type="button" class="btn" id="cRetry" data-act="cloudRetry">Reintentar</button>
-
-    <div class="csec" id="cSession">
-      <h3>Tu sesión</h3>
-      <p>Los cambios se suben solos y aparecen en tus otros dispositivos con la misma cuenta.</p>
-      <button type="button" class="btn" data-act="cloudOut">Cerrar sesión</button>
-      <button type="button" class="btn danger" id="cWipe" data-act="cloudWipe">Cerrar sesión y borrar los datos de este dispositivo</button>
-    </div>
-
-    <form class="csec" id="cLogin">
-      <h3>Iniciar sesión</h3>
-      <p>Lo que tengas en este dispositivo se sumará a tu cuenta. Sin sesión, la app sigue funcionando solo aquí.</p>
-      <label class="f">Correo<input id="cEmail" type="email" autocomplete="username" inputmode="email" placeholder="correo@ejemplo.com"></label>
-      <label class="f">Contraseña<input id="cPass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></label>
-      <button type="submit" class="btn primary">Iniciar sesión</button>
-      <button type="button" class="btn" data-act="cloudNew">Crear cuenta</button>
-      <button type="button" class="btn" data-act="cloudReset">Olvidé mi contraseña</button>
-    </form>
-
-    <div class="csec" id="cConfig">
-      <h3>Conectar con Firebase</h3>
-      <p>Se hace una vez por dispositivo. La configuración queda en este navegador, no en el archivo de GitHub.</p>
-      <label class="f">Pega aquí tu firebaseConfig<textarea id="cCfg" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  appId: &quot;…&quot;&#10;};"></textarea></label>
-      <button type="button" class="btn primary" data-act="cloudSave">Guardar y conectar</button>
-      <details class="det">
-        <summary>Pasos en la consola de Firebase</summary>
-        <ol>
-          <li>Entra a console.firebase.google.com y crea un proyecto, o usa uno que ya tengas.</li>
-          <li>En Authentication, pestaña Sign-in method, activa <b>Correo electrónico/contraseña</b>.</li>
-          <li>En Authentication, Settings, Authorized domains, agrega tu dominio de GitHub Pages: <b>tu-usuario.github.io</b>.</li>
-          <li>Crea la base de datos en Firestore Database, en modo de producción.</li>
-          <li>En Firestore, pestaña Rules, publica estas reglas. <b>Si el proyecto ya lo usa otra app, no borres sus reglas:</b> agrega solo el bloque «match /usuarios…» dentro de las que ya existen.</li>
-        </ol>
-        <pre id="cRules">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /usuarios/{uid}/creditos/{id} {
-      allow read, write: if request.auth != null
-                         &amp;&amp; request.auth.uid == uid;
-    }
-  }
-}</pre>
-        <button type="button" class="btn small" data-act="cloudRules" style="margin-bottom:12px">Copiar reglas</button>
-        <ol start="6">
-          <li>En Configuración del proyecto, Tus apps, registra una app web y copia su firebaseConfig.</li>
-          <li>Después de crear tu cuenta aquí, vuelve a Authentication, Settings, User actions y desactiva la creación de cuentas para que nadie más se registre. Déjala activa si otra app del mismo proyecto la necesita.</li>
-        </ol>
-      </details>
-    </div>
-
-    <div class="csec">
-      <h3>Respaldo</h3>
-      <p>El archivo contiene los datos de tu crédito: guárdalo en un lugar privado y no lo subas a GitHub.</p>
-      <button type="button" class="btn" data-act="cloudExport">Descargar respaldo</button>
-      <button type="button" class="btn" data-act="cloudImport">Importar respaldo</button>
-      <input id="cFile" type="file" accept=".json,application/json" hidden>
-    </div>
-
-    <div class="csec" id="cForget"><button type="button" class="btn danger" data-act="cloudForget">Quitar la configuración de Firebase de este dispositivo</button></div>
-    <div class="actions" style="margin-top:14px"><button type="button" class="btn" data-act="closeCloud">Cerrar</button></div>
-  </div>
-</div>
+<div id="toast" class="toast" role="status" hidden></div>
 <style>.pk{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;cursor:pointer}.pk input{width:20px;height:20px;accent-color:var(--k);flex:none}.pk small{display:block;color:var(--muted);font-size:12px}</style>
+<script src="firebase-config.js"></script>
 <script>
 (function(){
 'use strict';
@@ -631,6 +673,7 @@ var getv=function(id){var e=$('#'+id);return e?e.value:''};
 function lab(k){return k==='gen'?((P&&P.simple)?'Crédito':'Crédito general'):k==='tit'?(P?P.nameT:'Titular'):(P?P.nameS:'Persona 2')}
 function titleFor(t){
   if(t==='sims')return 'Simulaciones';
+  if(t==='ajustes')return 'Ajustes';
   if(t==='params')return 'Parámetros del crédito';
   if(t==='gen')return (P&&P.simple)?'Resumen del crédito':'Crédito general';
   if(P&&P.simple)return 'Pagos y abonos';
@@ -646,7 +689,6 @@ function updateNav(){
   nav.querySelector('button[data-tab="tit"] span').textContent=simple?'Registro':P.nameT;
   var bs=nav.querySelector('button[data-tab="otr"]');
   bs.querySelector('span').textContent=P.nameS;bs.hidden=simple;
-  nav.style.setProperty('--ncols',simple?4:5);
 }
 
 function kpi(l,v,s){return '<div class="kpi"><span>'+l+'</span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'}
@@ -935,7 +977,7 @@ function refresh(){
   if(tab==='gen')$('#v-gen').innerHTML=genHTML();
   if(tab==='otr'||tab==='tit'){if(built!==Math.min(KMAX,P.plazo+36))subSkeleton(tab);patchSub(tab)}
   if(tab==='sims')renderSims();
-  drawPlots(true);
+  drawPlots(true);roUI();
   schedulePersist();
 }
 function showTab(t,keep){
@@ -943,9 +985,9 @@ function showTab(t,keep){
   if(t==='otr'&&P.simple)t='tit';
   tab=t;
   document.body.setAttribute('data-tab',t);
-  ['sims','params','gen','otr','tit'].forEach(function(x){$('#v-'+x).hidden=(x!==t)});
+  ['sims','params','gen','otr','tit','ajustes'].forEach(function(x){$('#v-'+x).hidden=(x!==t)});
   var c=curSim();
-  $('#eyebrow').textContent=t==='sims'?'Escenarios guardados':(c?c.name:'Simulación');
+  $('#eyebrow').textContent=t==='ajustes'?'Cuenta y datos':t==='sims'?(FB.role?'Espacio: '+SPACE[FB.space]:'Escenarios guardados'):(c?c.name:'Simulación');
   updateNav();applyTipoUI();pdfBtnUI();
   $('#title').textContent=titleFor(t);
   Array.prototype.forEach.call($('#nav').querySelectorAll('button'),function(b){if(b.getAttribute('data-tab')===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -957,16 +999,17 @@ function showTab(t,keep){
 /* ---------- simulaciones guardadas ---------- */
 var STORE_KEY='simulador-credito-datos-v6';
 var DEFP={tipo:'sub',nameT:'Titular',nameS:'Persona 2',monto:'20.000.000',titular:'12.000.000',tasa:'18',ttasa:'na',plazo:'48',fdes:'2027-01-05',fprim:'2027-02-05',seguro:'18.000',gastos:'0',cuotaX:'',modo:'plazo',base:'dias',gas1:'normal'};
-/* tomb: simulaciones eliminadas que faltan por borrar en la nube. owner: cuenta a la que pertenecen los datos de este dispositivo. */
-var S={sims:[],active:null,tomb:{},owner:null},storeOK=true,ptimer=null,DEL=null;
+/* tomb: simulaciones eliminadas que faltan por borrar en la nube. dirty: hay cambios sin subir. */
+function freshState(){return {sims:[],active:null,tomb:{},dirty:false}}
+var S=freshState(),storeOK=true,ptimer=null,DEL=null;
 function uid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function byId(id){for(var i=0;i<S.sims.length;i++)if(S.sims[i].id===id)return S.sims[i];return null}
 function curSim(){return byId(S.active)}
 function sparse(arr){var o={};for(var k=1;k<arr.length;k++){var x=arr[k];if(x&&(x.paid||x.pago||x.abono)){o[k]={paid:!!x.paid,pago:x.pago||'',abono:x.abono||''};if(x.abono&&x.fab)o[k].fab=x.fab}}return o}
 function expand(o){var a=blankR();Object.keys(o||{}).forEach(function(k){var i=+k;if(i>=1&&i<=KMAX&&o[k])a[i]={paid:!!o[k].paid,pago:String(o[k].pago||''),abono:String(o[k].abono||''),fab:/^\d{4}-\d{2}-\d{2}$/.test(o[k].fab||'')?o[k].fab:''}});return a}
-function touch(c){c.at=Math.max(Date.now(),(c.at||0)+1);delete c.demo}
+function touch(c){c.at=Math.max(Date.now(),(c.at||0)+1);delete c.demo;S.dirty=true}
 function captureActive(){
-  var c=curSim();if(!c)return;
+  var c=curSim();if(!c||ro())return;
   var p={},r={tit:sparse(R.tit),otr:sparse(R.otr)},ch=false;
   IDS.forEach(function(k){p[k]=getv(k);if(p[k]!==c.p[k])ch=true});
   if(JSON.stringify(r)!==JSON.stringify(c.r))ch=true;
@@ -979,10 +1022,10 @@ function loadSim(sim){
   R={tit:expand(sim.r&&sim.r.tit),otr:expand(sim.r&&sim.r.otr)};built=0;DEL=null;
 }
 function saveUI(){cloudUI()}
-function packState(){return JSON.stringify({v:6,active:S.active,sims:S.sims,tomb:S.tomb,owner:S.owner})}
+function saveState(key,o){try{localStorage.setItem(key,JSON.stringify({v:7,active:o.active,sims:o.sims,tomb:o.tomb,dirty:!!o.dirty}));return true}catch(e){return false}}
 function persist(){
-  clearTimeout(ptimer);captureActive();
-  try{localStorage.setItem(STORE_KEY,packState());storeOK=true}catch(e){storeOK=false}
+  clearTimeout(ptimer);if(!FB.user)return;captureActive();
+  storeOK=saveState(spaceKey(FB.space),S);
   scheduleCloud();saveUI();
 }
 function schedulePersist(){clearTimeout(ptimer);ptimer=setTimeout(persist,300)}
@@ -993,15 +1036,15 @@ function cloneSim(id,withPay,name){
   captureActive();var src=byId(id);
   var sim={id:uid(),name:name,pinned:false,at:Date.now(),p:Object.assign({},src.p),r:withPay?JSON.parse(JSON.stringify(src.r||{tit:{},otr:{}})):{tit:{},otr:{}}};
   if(src.plan)sim.plan=JSON.parse(JSON.stringify(src.plan));
-  S.sims.push(sim);return sim;
+  S.dirty=true;S.sims.push(sim);return sim;
 }
 function newSim(name,base){
-  if(base==='ejemplo'){captureActive();var sim={id:uid(),name:name,pinned:false,at:Date.now(),p:Object.assign({},DEFP),r:{tit:{},otr:{}}};S.sims.push(sim);return sim}
+  if(base==='ejemplo'){captureActive();var sim={id:uid(),name:name,pinned:false,at:Date.now(),p:Object.assign({},DEFP),r:{tit:{},otr:{}}};S.dirty=true;S.sims.push(sim);return sim}
   return cloneSim(S.active,base==='copy',name);
 }
 function delSim(id){
   var i=S.sims.indexOf(byId(id));if(i<0||S.sims.length<2)return;
-  var was=id===S.active;S.sims.splice(i,1);S.tomb[id]=Date.now();
+  var was=id===S.active;S.sims.splice(i,1);S.tomb[id]=Date.now();S.dirty=true;
   if(was){var n=S.sims.filter(function(x){return x.pinned})[0]||S.sims[0];S.active=n.id;loadSim(n)}
   persist();pinUI();
 }
@@ -1030,19 +1073,13 @@ function ensureOne(){
   if(!byId(S.active))S.active=(pins[0]||S.sims[0]).id;
 }
 function readState(key){
-  var raw=null,o={sims:[],active:null,tomb:{},owner:null};
+  var raw=null,o=freshState();
   try{raw=JSON.parse(localStorage.getItem(key)||'null')}catch(e){raw=null}
   if(raw&&Array.isArray(raw.sims)){
-    o.sims=raw.sims.map(normSim).filter(Boolean);o.active=raw.active;o.owner=raw.owner||null;
+    o.sims=raw.sims.map(normSim).filter(Boolean);o.active=raw.active;o.owner=raw.owner||null;o.dirty=raw.dirty===true;
     if(raw.tomb&&typeof raw.tomb==='object')o.tomb=raw.tomb;
   }
   return o;
-}
-function initStore(){
-  S=readState(STORE_KEY);
-  var pin=S.sims.filter(function(x){return x.pinned})[0];
-  if(pin)S.active=pin.id;
-  ensureOne();
 }
 function simMetrics(sim){
   var g=function(k){return (sim.p&&sim.p[k]!=null)?sim.p[k]:DEFP[k]};
@@ -1059,10 +1096,12 @@ function renderSims(){
     var sim=it.sim,p=it.x.p,m=it.x.m,sg=m.s.gen,act=sim.id===S.active,id=esc(sim.id);
     var tags=(act?'<span class="tag on">Activa</span>':'')+(sim.pinned?'<span class="tag pin">📌 Fijada</span>':'')+'<span class="tag">'+(p.simple?'Sin subcréditos':esc(p.nameT)+' + '+esc(p.nameS))+'</span>';
     var acts;
-    if(DEL===sim.id){
+    if(ro()){
+      acts='<div class="simact"><button type="button" class="btn small primary" data-act="openSim" data-id="'+id+'">Abrir</button><button type="button" class="btn small" data-act="toMine" data-id="'+id+'">Copiar a mis simulaciones</button></div>';
+    }else if(DEL===sim.id){
       acts='<div class="simact"><span class="confirm">¿Eliminar «'+esc(sim.name)+'» con todos sus pagos?</span><button type="button" class="btn small danger" data-act="delYes" data-id="'+id+'">Sí, eliminar</button><button type="button" class="btn small" data-act="delNo">Cancelar</button></div>';
     }else{
-      acts='<div class="simact"><button type="button" class="btn small primary" data-act="openSim" data-id="'+id+'">Abrir</button><button type="button" class="btn small" data-act="dupSim" data-id="'+id+'">Duplicar</button><button type="button" class="btn small" data-act="pinSim" data-id="'+id+'">'+(sim.pinned?'Quitar 📌':'📌 Fijar')+'</button>'+(S.sims.length>1?'<button type="button" class="btn small danger" data-act="delSim" data-id="'+id+'">Eliminar</button>':'')+'</div>';
+      acts='<div class="simact"><button type="button" class="btn small primary" data-act="openSim" data-id="'+id+'">Abrir</button><button type="button" class="btn small" data-act="dupSim" data-id="'+id+'">Duplicar</button><button type="button" class="btn small" data-act="pinSim" data-id="'+id+'">'+(sim.pinned?'Quitar 📌':'📌 Fijar')+'</button>'+(S.sims.length>1?'<button type="button" class="btn small danger" data-act="delSim" data-id="'+id+'">Eliminar</button>':'')+(FB.role==='editar'&&!sim.demo?(FB.space==='mio'?'<button type="button" class="btn small" data-act="toMain" data-id="'+id+'">Copiar a Principal</button>':'<button type="button" class="btn small" data-act="toMine" data-id="'+id+'">Copiar a las mías</button>'):'')+'</div>';
     }
     cards+='<div class="simcard'+(act?' act':'')+'"><div class="simhead"><input class="simname" type="text" maxlength="60" value="'+esc(sim.name)+'" data-id="'+id+'" aria-label="Nombre de la simulación" autocomplete="off">'+tags+'</div>'+
       '<div class="simk">'+
@@ -1076,8 +1115,12 @@ function renderSims(){
     rows+='<tr class="'+(act?'actrow':'')+'"><td>'+esc(sim.name)+'</td><td>'+compact(p.monto)+'</td><td>'+rateTxt(fromNA(p.tasa,'ea'))+'</td><td>'+p.plazo+'</td><td>'+fmt(p.X+p.seguro+p.gastos)+'</td><td>'+pctTxt(costEA(p,m.sim.gen,true))+'</td><td>'+(sg.real.open?'-':compact(sg.real.inter))+'</td><td class="'+(Math.abs(sg.real.total-minTot)<1&&list.length>1?'best':'')+'">'+(sg.real.open?'-':compact(sg.real.total))+'</td><td>'+finTxt(sg.real)+'</td></tr>';
   });
   var cmp=list.length>1?'<section class="card"><h2>Comparar simulaciones</h2><div class="tw" style="max-height:none"><table class="cmpsim"><thead><tr><th>Simulación</th><th>Monto</th><th>Tasa E.A.</th><th>Cuotas</th><th>Cuota mensual</th><th>Costo real E.A.</th><th>Intereses</th><th>Total a pagar</th><th>Termina</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Intereses y total incluyen los pagos y abonos registrados y la proyección del resto. En verde, el menor total a pagar. El costo real incluye seguro y gastos.</p></section>'+cmpBars(list):'';
-  $('#v-sims').innerHTML='<div class="stack" style="margin-top:0"><section class="card"><div class="gh2"><h2>Tus simulaciones</h2><button type="button" class="btn small primary" data-act="newSim">+ Nueva simulación</button></div>'+
-    '<p class="hint" style="margin-top:0">Cada simulación guarda sus propios parámetros, pagos y abonos. Se guardan solas en este dispositivo y, si inicias sesión, también en tu nube. Cambia el nombre escribiendo sobre él.</p>'+cards+'</section>'+cmp+'</div>';
+  var tabs=FB.role?'<div class="seg" role="group" aria-label="Espacio">'+['principal','mio'].map(function(s){return '<button type="button" data-act="space" data-sp="'+s+'" aria-pressed="'+(s===FB.space)+'">'+SPACE[s]+'</button>'}).join('')+'</div>':'';
+  var none=FB.space==='principal'&&S.sims.every(function(x){return x.demo});
+  if(none)tabs+=ro()?'<div class="notice">El espacio Principal todavía está vacío.</div>':'<div class="notice"><b>El espacio Principal está vacío.</b> Es el que ven las personas que autorices. Trae tus simulaciones, o importa un respaldo en Ajustes.<div class="actions" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn small primary" data-act="bring">Traer mis simulaciones</button></div></div>';
+  if(none&&ro()){$('#v-sims').innerHTML='<div class="stack" style="margin-top:0">'+tabs+'</div>';return}
+  $('#v-sims').innerHTML='<div class="stack" style="margin-top:0">'+tabs+'<section class="card"><div class="gh2"><h2>'+(FB.space==='principal'?'Simulaciones del espacio Principal':'Tus simulaciones')+'</h2>'+(ro()?'':'<button type="button" class="btn small primary" data-act="newSim">+ Nueva simulación</button>')+'</div>'+
+    '<p class="hint" style="margin-top:0">Cada simulación guarda sus propios parámetros, pagos y abonos. '+(ro()?'Aquí solo puedes mirar. Para hacer cambios, copia una a tus simulaciones.':'Se guardan solas en '+(FB.space==='principal'?'el espacio Principal':'tu cuenta')+'. Cambia el nombre escribiendo sobre él.')+'</p>'+cards+'</section>'+cmp+'</div>';
 }
 function openSheet(){
   $('#nsName').value='Simulación '+(S.sims.length+1);$('#nsBase').value='ejemplo';$('#nsTipo').value='sub';
@@ -1092,7 +1135,7 @@ function saveBlob(blob,fn){
   l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();
   setTimeout(function(){URL.revokeObjectURL(u)},60000);
 }
-function pdfBtnUI(){$('#pdfBtn').hidden=tab==='sims'}
+function pdfBtnUI(){$('#pdfBtn').hidden=tab==='sims'||tab==='ajustes';$('#themeBtn').hidden=tab!=='sims';$('#pinBtn').hidden=tab==='ajustes'||ro()}
 function pdfKeys(){return P.simple?['gen']:['gen','tit','otr']}
 function pdfName(k){return k==='gen'?(P.simple?'Crédito':'Crédito general'):'Subcrédito '+lab(k)}
 function pdfRows(k){
@@ -1205,25 +1248,52 @@ function pdfGo(){
   pdfSave(ks);
 }
 
-/* ---------- nube: Firebase Authentication + Firestore (opcional) ----------
-   Cada simulación es un documento en usuarios/{uid}/creditos/{id}. Gana la versión modificada más tarde.
-   La configuración se pega en la app y se guarda solo en este navegador. */
-var KEY_FB='simulador-credito-firebase',SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+/* ---------- cuenta y nube: Firebase Authentication + Firestore ----------
+   Dos espacios:
+     mio        usuarios/{uid}/creditos/{id}   privado de cada cuenta
+     principal  principal/{id}                 solo para las cuentas que estén en autorizados/{uid}
+   autorizados/{uid}.rol = "editar" permite cambiarlo; con otro valor solo se puede ver.
+   Quién ve qué lo deciden las reglas de Firestore (RULES), no esta página. */
+var KEY_FB='simulador-credito-firebase',KEY_ROL='simulador-credito-rol-',KEY_TH='simulador-credito-tema',SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 var IS_WEB=/^https?:$/.test(location.protocol);
-var NO_WEB_MSG='La nube no funciona abriendo el archivo directo. Abre la app desde su dirección https (por ejemplo, GitHub Pages).';
-var FB={cfg:null,app:null,auth:null,db:null,user:null,unsub:null,unsubAuth:null,ready:false,remote:{},sent:{},status:'local',msg:'',timer:null,sdk:null,run:0};
-var PILL={local:'☁ Local',connecting:'☁ Conectando…',auth:'☁ Iniciar sesión',ok:'☁ Guardado',saving:'☁ Guardando…',offline:'☁ Sin conexión',err:'☁ Revisar nube'};
-function setCloud(st,msg){FB.status=st;FB.msg=msg||'';cloudUI()}
-function cloudUI(){
-  var b=$('#cloudBtn'),st=FB.status,bad=st==='err'||(!storeOK&&st!=='ok'),u=FB.user;
-  b.textContent=!storeOK&&st!=='ok'&&st!=='err'?'⚠ No se guarda aquí':PILL[st];b.classList.toggle('err',bad);
-  var base={local:'Tus datos están solo en este dispositivo.',connecting:'Conectando con Firebase…',auth:'Firebase está configurado. Falta iniciar sesión.',ok:'Todo guardado en tu nube.',saving:'Subiendo cambios…',offline:'Sin conexión. Los cambios quedan aquí y se suben al volver el internet.',err:'Hay un problema con la nube.'}[st];
-  $('#cloudStatus').textContent=(u?u.email+' · ':'')+(FB.msg||base);
-  $('#cRetry').hidden=!(st==='err'&&FB.cfg&&IS_WEB);
-  $('#cSession').hidden=!u;$('#cLogin').hidden=!(FB.auth&&!u);
-  $('#cConfig').hidden=!!FB.cfg;$('#cForget').hidden=!FB.cfg||!!u;
+var FB={cfg:null,src:'',app:null,auth:null,db:null,user:null,role:'',space:'mio',unsub:null,unsubAuth:null,ready:false,remote:{},sent:{},status:'connecting',msg:'',timer:null,sdk:null,run:0,opening:false,first:false,noRules:false,outAsk:false};
+var RULES=["rules_version = '2';","service cloud.firestore {","  match /databases/{database}/documents {","","    function autorizado() {","      return request.auth != null","        && exists(/databases/$(database)/documents/autorizados/$(request.auth.uid));","    }","    function puedeEditar() {","      return autorizado()","        && get(/databases/$(database)/documents/autorizados/$(request.auth.uid)).data.rol == 'editar';","    }","","    match /autorizados/{uid} {","      allow get: if request.auth != null && request.auth.uid == uid;","    }","    match /principal/{id} {","      allow read: if autorizado();","      allow write: if puedeEditar();","    }","    match /usuarios/{uid}/creditos/{id} {","      allow read, write: if request.auth != null && request.auth.uid == uid;","    }","  }","}"].join('\n');
+var SPACE={mio:'Mis simulaciones',principal:'Principal'};
+function ro(){return FB.space==='principal'&&FB.role!=='editar'}
+function spaceKey(sp,uid){return STORE_KEY+'-'+(uid||FB.user.uid)+'-'+sp}
+function gate(m,tx){
+  $('#gate').hidden=!m;$('#app').hidden=!!m;
+  ['wait','login','setup','err'].forEach(function(k){$('#g-'+k).hidden=k!==m});
+  if(m==='wait')$('#gWaitT').textContent=tx||'Abriendo…';
+  if(m==='err')$('#gErrT').textContent=tx||'';
+  Array.prototype.forEach.call(document.querySelectorAll('.onlylocal'),function(e){e.hidden=FB.src!=='local'});
 }
-function cloudMsg(s,bad){var e=$('#cloudMsg');e.textContent=s||'';e.classList.toggle('bad',!!bad);if(s&&e.scrollIntoView)e.scrollIntoView({block:'nearest'})}
+function gateMsg(s,good){['gMsg','gMsg2'].forEach(function(id){var e=$('#'+id);e.textContent=s||'';e.classList.toggle('bad',!good)})}
+function toast(s){var e=$('#toast');e.textContent=s;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},5000)}
+function setCloud(st,msg){FB.status=st;FB.msg=msg||'';cloudUI()}
+function dom(){return FB.cfg.projectId+'.firebaseapp.com'}
+/* un usuario sin correo se guarda como usuario@<proyecto>.firebaseapp.com, una dirección que no recibe correo */
+function toEmail(v){
+  v=String(v||'').trim().toLowerCase();
+  if(v.indexOf('@')>=0)return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?v:null;
+  return /^[a-z0-9][a-z0-9._-]{2,29}$/.test(v)?v+'@'+dom():null;
+}
+function onlyUser(u){return !!(u&&u.email&&u.email.slice(-dom().length-1)==='@'+dom())}
+function userName(u){return onlyUser(u)?u.email.slice(0,-dom().length-1):(u.email||'tu cuenta')}
+function cloudUI(){
+  var st=FB.status,u=FB.user,bad=!storeOK&&st!=='ok',p=$('#cloudPill');
+  var tx=bad?'No se guarda aquí':{connecting:'Conectando…',saving:'Guardando…',offline:'Sin conexión',err:'Revisar conexión'}[st]||'';
+  p.textContent=tx;p.hidden=!tx||!u;p.classList.toggle('err',st==='err'||bad);$('#roPill').hidden=!(u&&ro());
+  if(!u)return;
+  $('#aUser').textContent=userName(u);
+  $('#aRole').textContent=FB.role==='editar'?'Puedes ver y cambiar el espacio Principal, y tienes tu espacio privado.':FB.role?'Puedes ver el espacio Principal sin cambiarlo, y tienes tu espacio privado.':'Tienes tu espacio privado. Solo tu cuenta puede abrir tus simulaciones en esta página.';
+  $('#aStatus').textContent=FB.msg||{ok:ro()?'Al día.':'Todo guardado en tu cuenta.',connecting:'Conectando…',saving:'Subiendo cambios…',offline:'Sin conexión. Los cambios quedan en este dispositivo y se suben al volver el internet.',err:'Hay un problema con la conexión.'}[st];
+  $('#aStatus').classList.toggle('neg',st==='err');$('#aRetry').hidden=st!=='err';
+  $('#aUid').textContent=u.uid;$('#aReset').hidden=onlyUser(u);
+  $('#aAdmin').hidden=!(FB.role==='editar'||FB.src==='local');$('#aFile').hidden=FB.src!=='local';
+  $('#aNoRules').hidden=!FB.noRules;$('#aImport').hidden=ro();
+}
+function cloudMsg(s,bad){var e=$('#cloudMsg');e.textContent=s||'';e.classList.toggle('bad',!!bad);if(s&&tab!=='ajustes')toast(s)}
 function withTimeout(p,ms){
   return new Promise(function(res,rej){
     var t=setTimeout(function(){rej({code:'timeout'})},ms);
@@ -1234,35 +1304,45 @@ function cloudErr(e){
   var c=(e&&e.code)||'';
   return {
     'auth/invalid-email':'El correo no es válido.',
-    'auth/user-not-found':'No existe una cuenta con ese correo.',
-    'auth/wrong-password':'Correo o contraseña incorrectos.',
-    'auth/invalid-credential':'Correo o contraseña incorrectos.',
-    'auth/invalid-login-credentials':'Correo o contraseña incorrectos.',
-    'auth/email-already-in-use':'Ese correo ya tiene cuenta. Toca «Iniciar sesión».',
+    'auth/user-not-found':'No existe una cuenta con esos datos.',
+    'auth/user-disabled':'Esta cuenta está desactivada.',
+    'auth/wrong-password':'Usuario o contraseña incorrectos.',
+    'auth/invalid-credential':'Usuario o contraseña incorrectos.',
+    'auth/invalid-login-credentials':'Usuario o contraseña incorrectos.',
+    'auth/email-already-in-use':'Ese usuario ya existe. Elige otro o inicia sesión.',
     'auth/weak-password':'La contraseña debe tener al menos 6 caracteres.',
+    'auth/password-does-not-meet-requirements':'La contraseña no cumple los requisitos configurados en Firebase.',
     'auth/too-many-requests':'Demasiados intentos. Espera unos minutos.',
     'auth/network-request-failed':'No hay conexión con Firebase. Revisa tu internet.',
     'auth/operation-not-allowed':'Falta activar Correo electrónico/contraseña en Firebase, Authentication, Sign-in method.',
-    'auth/admin-restricted-operation':'La creación de cuentas está desactivada en este proyecto.',
+    'auth/admin-restricted-operation':'El registro de cuentas nuevas está desactivado en Firebase.',
     'auth/unauthorized-domain':'Agrega este dominio en Firebase, Authentication, Settings, Authorized domains.',
-    'auth/configuration-not-found':'Falta activar Authentication en tu proyecto de Firebase.',
-    'auth/api-key-not-valid.-please-pass-a-valid-api-key.':'La apiKey no es válida. Quita la configuración y pégala de nuevo.',
-    'auth/invalid-api-key':'La apiKey no es válida. Quita la configuración y pégala de nuevo.',
-    'permission-denied':'Firestore negó el acceso. Publica las reglas de «usuarios/{uid}/creditos» en tu proyecto.',
-    'not-found':'Falta crear la base de datos en Firestore Database.',
+    'auth/configuration-not-found':'Falta activar Authentication en el proyecto de Firebase.',
+    'auth/api-key-not-valid.-please-pass-a-valid-api-key.':'La apiKey de la configuración no es válida.',
+    'auth/invalid-api-key':'La apiKey de la configuración no es válida.',
+    'permission-denied':'Firestore negó el acceso. Falta publicar las reglas nuevas en Firebase.',
+    'not-found':'Falta crear la base de datos en Firestore.',
     'sdk':'No se pudo cargar Firebase. Revisa tu internet.',
     'timeout':'Firebase no respondió a tiempo. Revisa tu internet.'
   }[c]||('No se pudo completar'+(c?' ('+c+').':'.'));
 }
+var CFGK=['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'];
 function parseCfg(txt){
   var o={};txt=String(txt||'').replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
   if(/private_key|service_account|BEGIN [A-Z ]*PRIVATE KEY/.test(txt))return {secret:true};
-  ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(function(k){
+  CFGK.forEach(function(k){
     var m=new RegExp('\\b'+k+'["\']?\\s*:\\s*["\']([^"\']+)["\']').exec(txt);if(m)o[k]=m[1].trim();
   });
   if(!o.apiKey||!/^[a-z0-9-]+$/.test(o.projectId||''))return null;
   if(!o.authDomain)o.authDomain=o.projectId+'.firebaseapp.com';
   return o;
+}
+function readCfg(){
+  var c=null;FB.cfg=null;FB.src='';
+  try{c=window.FIREBASE_CONFIG?parseCfg(JSON.stringify(window.FIREBASE_CONFIG)):null}catch(e){}
+  if(c&&!c.secret){FB.cfg=c;FB.src='archivo';return}
+  try{c=parseCfg(localStorage.getItem(KEY_FB)||'')}catch(e){c=null}
+  if(c&&!c.secret){FB.cfg=c;FB.src='local'}
 }
 function loadScript(src){
   return new Promise(function(res,rej){
@@ -1281,9 +1361,10 @@ function disconnect(){
   return app?app.delete().catch(function(){}):Promise.resolve();
 }
 function connect(){
-  if(!FB.cfg){setCloud('local');return Promise.resolve()}
-  if(!IS_WEB){setCloud('err',NO_WEB_MSG);return Promise.resolve()}
-  setCloud('connecting');
+  readCfg();
+  if(!IS_WEB){gate('err','Esta página no funciona abriendo el archivo directo. Ábrela desde su dirección https, por ejemplo la de GitHub Pages.');return Promise.resolve()}
+  if(!FB.cfg){gate('setup');return Promise.resolve()}
+  gate('wait','Conectando…');setCloud('connecting');
   return disconnect().then(function(){
     var run=FB.run;
     return withTimeout(ensureSDK(),25000).then(function(){
@@ -1293,63 +1374,155 @@ function connect(){
       return withTimeout(new Promise(function(res,rej){
         FB.unsubAuth=FB.auth.onAuthStateChanged(function(u){if(run!==FB.run)return;if(u)onLogin(u);else onLogout();res()},rej);
       }),20000);
-    }).catch(function(e){
-      if(run!==FB.run)return;
-      if(!navigator.onLine)setCloud('offline');else setCloud('err',cloudErr(e));
+    }).catch(function(e){if(run===FB.run)gate('err',cloudErr(e))});
+  });
+}
+/* al salir se borra la copia de este dispositivo, salvo que tenga cambios sin subir */
+function clearLocal(uid){
+  ['mio','principal'].forEach(function(sp){var k=spaceKey(sp,uid);if(!readState(k).dirty)try{localStorage.removeItem(k)}catch(e){}});
+  try{localStorage.removeItem(KEY_ROL+uid)}catch(e){}
+}
+function onLogout(){
+  var u=FB.user;clearTimeout(ptimer);stopListen();FB.user=null;FB.role='';FB.space='mio';FB.outAsk=false;
+  if(u)clearLocal(u.uid);
+  S=freshState();GOAL={};ensureOne();loadSim(curSim());
+  ['sims','gen','tit','otr'].forEach(function(v){$('#v-'+v).innerHTML=''});['#paramOut','#eqs','#pdfOpts','#title','#eyebrow','#xInfo','#aUser','#aUid','#cloudPill'].forEach(function(q){$(q).textContent=''});
+  P=readP(getv);M=model(P,R);$('#resto').value=grp(P.otr);updateNav();
+  closeSheet();closePdf();setCloud('connecting');cloudMsg('');gateMsg('');$('#aOut').textContent='Cerrar sesión';loginMode('in');gate('login');
+}
+function loadRole(){
+  var u=FB.user,k=KEY_ROL+u.uid;FB.noRules=false;
+  return withTimeout(FB.db.collection('autorizados').doc(u.uid).get(),12000).then(function(d){
+    FB.role=d.exists?((d.data()||{}).rol==='editar'?'editar':'ver'):'';
+    try{if(FB.role)localStorage.setItem(k,FB.role);else localStorage.removeItem(k)}catch(e){}
+  },function(e){
+    /* sin permiso para leer la propia ficha: las reglas publicadas no son las de esta versión */
+    if(e&&e.code==='permission-denied')FB.noRules=true;
+    var r='';try{r=localStorage.getItem(k)||''}catch(x){}FB.role=r==='editar'||r==='ver'?r:'';
+  });
+}
+function onLogin(u){
+  if(FB.user&&FB.user.uid===u.uid&&!$('#app').hidden)return;
+  var run=FB.run;FB.user=u;$('#gPass').value=$('#gPass2').value='';gateMsg('');gate('wait','Abriendo tu cuenta…');
+  loadRole().then(function(){
+    if(run!==FB.run||FB.user!==u)return;
+    adoptOld(u);enter(FB.role?'principal':'mio',true);
+  });
+}
+/* datos que dejó en este dispositivo la versión anterior, sin inicio de sesión obligatorio */
+function adoptOld(u){
+  [STORE_KEY,STORE_KEY+'-'+u.uid].forEach(function(k){
+    var o=readState(k);if(!o.sims.length||!(o.owner===u.uid||(!o.owner&&FB.role==='editar')))return;
+    var m=readState(spaceKey('mio'));
+    o.sims.forEach(function(x){if(x.demo)return;var i=m.sims.map(function(y){return y.id}).indexOf(x.id);if(i<0)m.sims.push(x);else if(m.sims[i].at<x.at)m.sims[i]=x});
+    Object.keys(o.tomb).forEach(function(id){m.tomb[id]=o.tomb[id]});m.dirty=true;
+    if(saveState(spaceKey('mio'),m))try{localStorage.removeItem(k)}catch(e){}
+  });
+}
+function enter(sp,first){
+  stopListen();FB.space=sp;FB.first=!!first;GOAL={};DEL=null;
+  if(!FB.role)try{localStorage.removeItem(spaceKey('principal'))}catch(e){}
+  S=readState(spaceKey(sp));FB.opening=!S.sims.length;
+  var pin=S.sims.filter(function(x){return x.pinned})[0];if(pin&&first)S.active=pin.id;
+  ensureOne();loadSim(curSim());
+  if(FB.opening){gate('wait','Buscando simulaciones…');var run=FB.run;setTimeout(function(){if(run===FB.run&&FB.user&&FB.opening)reveal()},8000)}else reveal();
+  listen();
+}
+function reveal(){
+  FB.opening=false;gate(null);pinUI();cloudUI();
+  showTab(!FB.first||S.sims.length>1||FB.space==='principal'?'sims':'params');
+}
+function flush(){
+  persist();push();
+  if(ro()||!S.dirty)return Promise.resolve();
+  if(!FB.ready||FB.status==='err')return Promise.resolve();
+  return withTimeout(FB.db.waitForPendingWrites(),6000).then(function(){if(FB.status!=='err'&&FB.ready&&!unsynced()){S.dirty=false;saveState(spaceKey(FB.space),S)}},function(){});
+}
+function goSpace(sp){if(sp===FB.space||(sp==='principal'&&!FB.role))return;flush().then(function(){if(FB.user)enter(sp)})}
+/* copia simulaciones a otro espacio con identificador nuevo */
+function copyTo(sp,list){
+  if(sp==='principal'&&FB.role!=='editar')return;
+  var cp=list.map(function(x){var c=JSON.parse(JSON.stringify(x));delete c.demo;c.id=uid();c.pinned=false;c.at=Date.now();return c});
+  if(!cp.length)return;
+  flush().then(function(){
+    if(!FB.user)return;
+    var same=sp===FB.space,o=same?S:readState(spaceKey(sp));
+    o.sims=o.sims.concat(cp);o.active=cp[cp.length-1].id;o.dirty=true;
+    if(same){ensureOne();loadSim(curSim());persist();showTab('sims')}
+    else if(saveState(spaceKey(sp),o))enter(sp);else{toast('No hay espacio en este dispositivo para copiarla.');return}
+    toast((cp.length===1?'Copiada a «':cp.length+' copiadas a «')+SPACE[sp]+'».');
+  });
+}
+function bringMine(){
+  var by={},add=function(x){if(x&&!x.demo&&(!by[x.id]||by[x.id].at<x.at))by[x.id]=x};
+  var o=readState(spaceKey('mio'));o.sims.forEach(add);
+  withTimeout(mineCol().get(),12000).then(function(s){
+    s.docs.forEach(function(d){var x=d.data();if(x.deleted===true){if(by[d.id]&&by[d.id].at<=x.at)delete by[d.id]}else if(!o.tomb[d.id])add(normSim(Object.assign({},x,{id:d.id,demo:false})))});
+  }).catch(function(){}).then(function(){
+    var l=Object.keys(by).sort().map(function(k){return by[k]});
+    if(l.length)copyTo('principal',l);else toast('No tienes simulaciones en «Mis simulaciones». Puedes crear una o importar un respaldo en Ajustes.');
+  });
+}
+function mineCol(){return FB.db.collection('usuarios').doc(FB.user.uid).collection('creditos')}
+function col(){return FB.space==='principal'?FB.db.collection('principal'):mineCol()}
+function listen(){
+  stopListen();setCloud('connecting');
+  var run=FB.run,sp=FB.space;
+  FB.unsub=col().onSnapshot({includeMetadataChanges:true},function(snap){
+    if(snap.metadata.fromCache&&!FB.ready){if(!navigator.onLine){setCloud('offline');if(FB.opening)reveal()}return}
+    FB.ready=true;merge(snap);
+    if(FB.opening)reveal();
+    if(FB.status==='err')return;
+    if(snap.metadata.fromCache)setCloud('offline');
+    else{
+      push();
+      if(snap.metadata.hasPendingWrites||unsynced())setCloud('saving');
+      else{if(S.dirty){S.dirty=false;saveState(spaceKey(sp),S)}setCloud('ok')}
+    }
+  },function(e){
+    FB.unsub=null;FB.ready=false;
+    var fail=function(){setCloud('err',cloudErr(e));if(FB.opening)reveal()};
+    if(sp!=='principal'||!e||e.code!=='permission-denied'){fail();return}
+    /* quizá le quitaron el permiso: se confirma y se cierra el espacio Principal */
+    loadRole().then(function(){
+      if(run!==FB.run||!FB.user)return;
+      if(FB.role||FB.noRules){fail();return}
+      enter('mio');toast('Tu cuenta ya no tiene acceso al espacio Principal.');
     });
   });
 }
-function onLogout(){stopListen();FB.user=null;setCloud('auth')}
-function onLogin(u){
-  FB.user=u;captureActive();
-  if(S.owner&&S.owner!==u.uid){
-    /* otra cuenta usó este dispositivo: sus datos se apartan y no se mezclan */
-    try{localStorage.setItem(STORE_KEY+'-'+S.owner,packState())}catch(e){setCloud('err','No hay espacio para separar los datos de la otra cuenta.');return}
-    S=readState(STORE_KEY+'-'+u.uid);ensureOne();S.owner=u.uid;loadSim(curSim());persist();showTab(tab,true);pinUI();
-  }else{S.owner=u.uid;persist()}
-  listen();
-}
-function col(){return FB.db.collection('usuarios').doc(FB.user.uid).collection('creditos')}
-function listen(){
-  stopListen();setCloud('connecting','Buscando tus simulaciones…');
-  FB.unsub=col().onSnapshot({includeMetadataChanges:true},function(snap){
-    if(snap.metadata.fromCache&&!FB.ready){if(!navigator.onLine)setCloud('offline');return}
-    FB.ready=true;merge(snap);
-    if(FB.status==='err')return;
-    if(snap.metadata.fromCache)setCloud('offline');
-    else{push();setCloud(snap.metadata.hasPendingWrites||unsynced()?'saving':'ok')}
-  },function(e){FB.unsub=null;FB.ready=false;setCloud('err',cloudErr(e))});
-}
 function merge(snap){
   captureActive();
-  var was=S.active,ch=false,re=false,seen={};
+  var was=S.active,ch=false,re=false,seen={},R0=ro();
   snap.docs.forEach(function(d){
     var x=d.data(),id=d.id,at=Number(x.at)||0,l=byId(id);seen[id]=at;
     if(x.deleted===true){
-      if(l&&l.at<=at){S.sims.splice(S.sims.indexOf(l),1);ch=true}
+      if(l&&(R0||l.at<=at)){S.sims.splice(S.sims.indexOf(l),1);ch=true}
       if(!d.metadata.hasPendingWrites)delete S.tomb[id];
       return;
     }
-    if(S.tomb[id]){if(S.tomb[id]>=at)return;delete S.tomb[id]}
-    if(l&&l.at>=at)return;
+    if(S.tomb[id]){if(S.tomb[id]>=at&&!R0)return;delete S.tomb[id]}
+    if(l&&(R0?l.at===at:l.at>=at))return;
     var n=normSim(Object.assign({},x,{id:id,demo:false}));if(!n)return;
     if(l){S.sims[S.sims.indexOf(l)]=n;if(id===S.active)re=true}else S.sims.push(n);
     ch=true;
   });
+  if(R0){var k=S.sims.filter(function(x){return x.demo||seen[x.id]!==undefined});if(k.length!==S.sims.length){S.sims=k;ch=true}S.dirty=false}
   FB.remote=seen;
   if(!ch)return;
   ensureOne();
   if(re||S.active!==was)loadSim(curSim());
-  persist();pinUI();showTab(tab,true);
+  persist();
+  if(!$('#app').hidden){pinUI();showTab(tab,true)}
 }
-function pendingSims(){return S.sims.filter(function(x){return !x.demo&&!(FB.remote[x.id]>=x.at)})}
-function pendingTombs(){return Object.keys(S.tomb).filter(function(id){return FB.remote[id]!==undefined&&FB.remote[id]<S.tomb[id]})}
+function pendingSims(){return ro()?[]:S.sims.filter(function(x){return !x.demo&&!(FB.remote[x.id]>=x.at)})}
+function pendingTombs(){return ro()?[]:Object.keys(S.tomb).filter(function(id){return FB.remote[id]!==undefined&&FB.remote[id]<S.tomb[id]})}
 function unsynced(){return pendingSims().length+pendingTombs().length>0}
 function push(){
-  if(!FB.ready||!FB.user||FB.status==='err')return;
-  var run=FB.run,put=function(id,at,doc){
+  if(!FB.ready||!FB.user||FB.status==='err'||ro())return;
+  var run=FB.run,c=col(),put=function(id,at,doc){
     if(FB.sent[id]===at)return;FB.sent[id]=at;
-    col().doc(id).set(doc).catch(function(e){if(run!==FB.run||!FB.user)return;setCloud('err',cloudErr(e))});
+    c.doc(id).set(doc).catch(function(e){if(run!==FB.run||!FB.user)return;setCloud('err',cloudErr(e))});
   };
   pendingSims().forEach(function(x){put(x.id,x.at,{name:x.name,pinned:!!x.pinned,at:x.at,p:x.p,r:x.r,plan:x.plan||null})});
   pendingTombs().forEach(function(id){put(id,S.tomb[id],{deleted:true,at:S.tomb[id]})});
@@ -1359,55 +1532,71 @@ function scheduleCloud(){
   if(FB.status==='ok')FB.status='saving';
   clearTimeout(FB.timer);FB.timer=setTimeout(push,900);
 }
-function creds(){
-  var e=$('#cEmail').value.trim(),p=$('#cPass').value;
-  if(!e||!p){cloudMsg('Escribe tu correo y tu contraseña.',true);return null}
-  return {e:e,p:p};
+var gMode='in';
+function loginMode(m){
+  gMode=m;var up=m==='up';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-act="gMode"]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-m')===m))});
+  $('#gPass2L').hidden=$('#gUpNote').hidden=!up;$('#gForgot').hidden=up;$('#gGo').textContent=up?'Crear cuenta':'Entrar';
+  $('#gPass').setAttribute('autocomplete',up?'new-password':'current-password');gateMsg('');
 }
-function authRun(fn){
-  var c=creds();if(!c||!FB.auth)return;
-  cloudMsg('');var bs=$('#cLogin').querySelectorAll('button');
-  var dis=function(v){Array.prototype.forEach.call(bs,function(b){b.disabled=v})};dis(true);
-  withTimeout(fn(c),25000).then(function(){dis(false);$('#cPass').value='';cloudMsg('Sesión iniciada.')},function(e){dis(false);cloudMsg(cloudErr(e),true)});
+function loginGo(){
+  if(!FB.auth)return;
+  var e=toEmail($('#gUser').value),p=$('#gPass').value,up=gMode==='up';
+  if(!$('#gUser').value.trim()||!p){gateMsg('Escribe tu usuario y tu contraseña.');return}
+  if(!e){gateMsg('El usuario debe tener entre 3 y 30 caracteres: letras sin tildes, números, punto, guion o guion bajo. También puedes usar tu correo.');return}
+  if(up&&p.length<6){gateMsg('La contraseña debe tener al menos 6 caracteres.');return}
+  if(up&&p!==$('#gPass2').value){gateMsg('Las dos contraseñas no son iguales.');return}
+  gateMsg('');var b=$('#gGo');b.disabled=true;
+  withTimeout(up?FB.auth.createUserWithEmailAndPassword(e,p):FB.auth.signInWithEmailAndPassword(e,p),25000).then(function(){b.disabled=false},function(x){b.disabled=false;gateMsg(cloudErr(x))});
 }
-function resetLocal(uidOut){
-  try{localStorage.removeItem(STORE_KEY);if(uidOut)localStorage.removeItem(STORE_KEY+'-'+uidOut)}catch(e){}
-  S={sims:[],active:null,tomb:{},owner:null};ensureOne();loadSim(curSim());persist();pinUI();showTab('params');
+function sendReset(e,say){FB.auth.sendPasswordResetEmail(e).then(function(){say('Si ese correo tiene cuenta, te llegará un mensaje para cambiar la contraseña.',true)},function(x){say(cloudErr(x),false)})}
+function copyText(b,tx,node){
+  var old=b.textContent,ok=function(){b.textContent='Copiado';setTimeout(function(){b.textContent=old},2000)};
+  var sel=function(){var r=document.createRange();r.selectNodeContents(node);var s=getSelection();s.removeAllRanges();s.addRange(r)};
+  if(navigator.clipboard)navigator.clipboard.writeText(tx).then(ok,sel);else sel();
 }
-var wipeAsk=null;
+function forgetCfg(){try{localStorage.removeItem(KEY_FB)}catch(e){}disconnect().then(connect)}
+/* tema claro u oscuro, guardado en este dispositivo */
+function isDark(){var a=document.documentElement.getAttribute('data-theme');return a?a==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function themeUI(){var d=isDark();$('#themeBtn').textContent=d?'☀️ Modo día':'🌙 Modo noche'}
+function toggleTheme(){var v=isDark()?'light':'dark';document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem(KEY_TH,v)}catch(e){}themeUI()}
 var CLOUD={
-  cloud:function(){cloudMsg('');wipeReset();cloudUI();$('#cloudSheet').hidden=false},
-  closeCloud:function(){$('#cloudSheet').hidden=true;$('#cPass').value=''},
-  cloudRetry:function(){cloudMsg('');connect()},
-  cloudSave:function(){
+  gMode:function(b){loginMode(b.getAttribute('data-m'))},
+  gForgot:function(){
+    var v=$('#gUser').value.trim();if(v.indexOf('@')<0){gateMsg('Escribe tu correo arriba y vuelve a tocar. Las cuentas creadas solo con usuario no pueden recuperar la contraseña.');return}
+    var e=toEmail(v);if(!e){gateMsg('El correo no es válido.');return}sendReset(e,gateMsg);
+  },
+  gShow:function(b){var s=$('#gPass').type==='password';$('#gPass').type=$('#gPass2').type=s?'text':'password';b.textContent=s?'Ocultar contraseña':'Mostrar contraseña'},
+  gRetry:function(){connect()},
+  cfgSave:function(){
     var c=parseCfg($('#cCfg').value);
-    if(c&&c.secret){$('#cCfg').value='';cloudMsg('Eso es una clave privada de administrador, no la firebaseConfig. No la pegues en ninguna app ni la subas a GitHub. Copia la configuración de la app web.',true);return}
-    if(!c){cloudMsg('No encontré apiKey y projectId en ese texto. Copia el bloque firebaseConfig completo.',true);return}
-    FB.cfg=c;try{localStorage.setItem(KEY_FB,JSON.stringify(c))}catch(e){}
-    $('#cCfg').value='';cloudMsg('');connect();
+    if(c&&c.secret){$('#cCfg').value='';gateMsg('Eso es una clave privada de administrador, no la firebaseConfig. No la pegues en ninguna app ni la subas a GitHub. Copia la configuración de la app web.');return}
+    if(!c){gateMsg('No encontré apiKey y projectId en ese texto. Copia el bloque firebaseConfig completo.');return}
+    try{localStorage.setItem(KEY_FB,JSON.stringify(c))}catch(e){gateMsg('Este navegador no permite guardar la configuración.');return}
+    $('#cCfg').value='';gateMsg('');connect();
   },
-  cloudForget:function(){try{localStorage.removeItem(KEY_FB)}catch(e){}FB.cfg=null;disconnect().then(function(){setCloud('local')});cloudMsg('Configuración quitada. Tus simulaciones siguen en este dispositivo.')},
-  cloudNew:function(){authRun(function(c){return FB.auth.createUserWithEmailAndPassword(c.e,c.p)})},
-  cloudReset:function(){
-    var e=$('#cEmail').value.trim();if(!e){cloudMsg('Escribe tu correo y vuelve a tocar.',true);return}
-    FB.auth.sendPasswordResetEmail(e).then(function(){cloudMsg('Si ese correo tiene cuenta, te llegará un mensaje para cambiar la contraseña.')},function(x){cloudMsg(cloudErr(x),true)});
+  cfgForget:forgetCfg,
+  cfgFile:function(){
+    var o={};CFGK.forEach(function(k){if(FB.cfg[k])o[k]=FB.cfg[k]});
+    saveBlob(new Blob(['/* Configuración web de Firebase. Es pública por diseño: identifica el proyecto, no da acceso a los datos.\n   Los datos los protegen las reglas de Firestore. Nunca pongas aquí una clave de cuenta de servicio. */\nwindow.FIREBASE_CONFIG = '+JSON.stringify(o,null,2)+';\n'],{type:'text/javascript'}),'firebase-config.js');
   },
-  cloudOut:function(){persist();push();stopListen();FB.auth.signOut().then(function(){cloudMsg('Sesión cerrada. Tus datos siguen en este dispositivo.')})},
-  cloudWipe:function(b){
-    if(!wipeAsk){b.textContent='¿Seguro? Toca otra vez para borrar';wipeAsk=setTimeout(wipeReset,6000);return}
-    wipeReset();persist();push();
-    var no=function(){cloudMsg('No pude confirmar que todo esté en la nube, así que no borré nada. Intenta con internet.',true)};
-    if(!FB.ready||FB.status==='err'||FB.status==='offline'){no();return}
-    var id=FB.user.uid;
-    withTimeout(FB.db.waitForPendingWrites(),10000).then(function(){
-      if(FB.status==='err'||unsynced()){no();return}
-      stopListen();return FB.auth.signOut().then(function(){resetLocal(id);cloudMsg('Sesión cerrada y datos borrados de este dispositivo. Siguen en tu nube.')});
-    }).catch(no);
-  },
-  cloudRules:function(b){
-    var tx=$('#cRules').textContent,ok=function(){b.textContent='Copiadas';setTimeout(function(){b.textContent='Copiar reglas'},2000)};
-    var sel=function(){var r=document.createRange();r.selectNodeContents($('#cRules'));var s=getSelection();s.removeAllRanges();s.addRange(r)};
-    if(navigator.clipboard)navigator.clipboard.writeText(tx).then(ok,sel);else sel();
+  theme:toggleTheme,
+  space:function(b){goSpace(b.getAttribute('data-sp'))},
+  toMain:function(b){var x=byId(b.getAttribute('data-id'));captureActive();if(x)copyTo('principal',[x])},
+  toMine:function(b){var x=byId(b.getAttribute('data-id'));if(x)copyTo('mio',[x])},
+  bring:bringMine,
+  cloudRetry:function(){cloudMsg('');FB.status='connecting';loadRole().then(function(){if(!FB.user)return;if(FB.space==='principal'&&!FB.role&&!FB.noRules)enter('mio');else listen();cloudUI()})},
+  aReset:function(){sendReset(FB.user.email,function(s,g){cloudMsg(s,!g)})},
+  aCopyUid:function(b){copyText(b,FB.user.uid,$('#aUid'))},
+  copyRules:function(b){copyText(b,RULES,b.parentNode.querySelector('.rules'))},
+  cloudOut:function(b){
+    if(FB.outAsk){FB.outAsk=false;FB.auth.signOut();return}
+    b.disabled=true;
+    flush().then(function(){
+      b.disabled=false;if(!FB.user)return;
+      if(S.dirty&&!ro()){FB.outAsk=true;b.textContent='Cerrar sesión de todos modos';cloudMsg('Hay cambios que no se han subido. Si sales ahora, quedan en este dispositivo y se suben cuando vuelvas a entrar.',true);return}
+      FB.auth.signOut();
+    });
   },
   cloudExport:function(){
     persist();
@@ -1415,8 +1604,14 @@ var CLOUD={
   },
   cloudImport:function(){$('#cFile').value='';$('#cFile').click()}
 };
-function wipeReset(){clearTimeout(wipeAsk);wipeAsk=null;$('#cWipe').textContent='Cerrar sesión y borrar los datos de este dispositivo'}
+/* en solo lectura estas acciones no hacen nada; las reglas de Firestore también las rechazan */
+var RO_BLOCK={toggle:1,markDue:1,clearAll:1,fillGap:1,goalMake:1,tipo:1,newSim:1,dupSim:1,pinSim:1,delSim:1,delYes:1,cloudImport:1};
+function roUI(){
+  var r=ro();document.body.classList.toggle('readonly',r);
+  Array.prototype.forEach.call(document.querySelectorAll('#v-params input,#v-params select,.rowin,.go,.simname'),function(e){e.disabled=r});
+}
 function importText(tx){
+  if(ro())return;
   var o=null;try{o=JSON.parse(tx)}catch(e){}
   if(!o||o.app!=='simulador-credito'||!Array.isArray(o.sims)){cloudMsg('Ese archivo no es un respaldo de este simulador.',true);return}
   captureActive();
@@ -1430,12 +1625,14 @@ function importText(tx){
     S.sims.push(x);last=x.id;n++;
   });
   if(!n){cloudMsg('Ya tenías todo lo de ese respaldo.');return}
-  S.active=last;ensureOne();loadSim(curSim());persist();pinUI();showTab('sims');
-  cloudMsg(n===1?'Se importó 1 simulación.':'Se importaron '+n+' simulaciones.');
+  S.dirty=true;S.active=last;ensureOne();loadSim(curSim());persist();pinUI();showTab('sims');
+  cloudMsg((n===1?'Se importó 1 simulación':'Se importaron '+n+' simulaciones')+' en «'+SPACE[FB.space]+'».');
 }
-function cloudInit(){
-  try{FB.cfg=JSON.parse(localStorage.getItem(KEY_FB)||'null')}catch(e){FB.cfg=null}
-  $('#cLogin').addEventListener('submit',function(e){e.preventDefault();authRun(function(c){return FB.auth.signInWithEmailAndPassword(c.e,c.p)})});
+function boot(){
+  themeUI();
+  if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',themeUI)}
+  Array.prototype.forEach.call(document.querySelectorAll('.rules'),function(e){e.textContent=RULES});
+  $('#gForm').addEventListener('submit',function(e){e.preventDefault();loginGo()});
   $('#cFile').addEventListener('change',function(){
     var f=this.files&&this.files[0];if(!f)return;
     var r=new FileReader();r.onload=function(){importText(r.result)};r.onerror=function(){cloudMsg('No se pudo leer el archivo.',true)};r.readAsText(f);
@@ -1460,6 +1657,7 @@ IDS.forEach(function(id){
 document.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('[data-act]'):null;if(!t)return;
   var a=t.getAttribute('data-act'),s=t.getAttribute('data-s'),id=t.getAttribute('data-id'),k;
+  if(ro()&&RO_BLOCK[a]){toast('En este espacio solo puedes mirar.');return}
   if(a==='tab'){showTab(t.getAttribute('data-tab'))}
   else if(a==='toggle'){k=+t.getAttribute('data-k');R[s][k].paid=!R[s][k].paid;refresh()}
   else if(a==='markDue'){var now=new Date(),today=utc(now.getFullYear(),now.getMonth(),now.getDate());for(k=1;k<=P.plazo;k++)if(P.dates[k]<=today)R[s][k].paid=true;refresh()}
@@ -1481,7 +1679,7 @@ document.addEventListener('click',function(e){
   else if(a==='delNo'){DEL=null;renderSims()}
   else if(a==='delYes'){DEL=null;delSim(id);renderSims()}
 });
-$('#pinBtn').addEventListener('click',function(){togglePin(S.active);if(tab==='sims')renderSims()});
+$('#pinBtn').addEventListener('click',function(){if(ro())return;togglePin(S.active);if(tab==='sims')renderSims()});
 $('#simname').addEventListener('input',function(){var c=curSim();if(c&&this.value.trim()){c.name=this.value.trim();touch(c);$('#eyebrow').textContent=c.name;schedulePersist()}});
 $('#simname').addEventListener('change',function(){var c=curSim();if(c&&!this.value.trim())this.value=c.name});
 $('#v-sims').addEventListener('input',function(e){
@@ -1496,7 +1694,7 @@ $('#sheetForm').addEventListener('submit',function(e){
   var sim=newSim(nm,$('#nsBase').value);sim.p.tipo=$('#nsTipo').value;closeSheet();activate(sim.id);showTab('params');
 });
 $('#nsBase').addEventListener('change',function(){$('#nsTipo').value=this.value==='ejemplo'?'sub':(getv('tipo')==='simple'?'simple':'sub')});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('#sheet').hidden)closeSheet();if(!$('#pdfSheet').hidden)closePdf();if(!$('#cloudSheet').hidden)CLOUD.closeCloud()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('#sheet').hidden)closeSheet();if(!$('#pdfSheet').hidden)closePdf();}});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')persist()});
 window.addEventListener('pagehide',persist);
 ['v-otr','v-tit'].forEach(function(id){
@@ -1515,15 +1713,9 @@ window.addEventListener('pagehide',persist);
   });
 });
 
-initStore();
-loadSim(curSim());
-pinUI();saveUI();
-showTab(S.sims.length>1?'sims':'params');
-cloudInit();
+ensureOne();loadSim(curSim());P=readP(getv);M=model(P,R);
+boot();
 })();
 </script>
-
-
-</body></html>
 </body>
 </html>

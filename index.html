@@ -290,6 +290,10 @@ body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
 .aj code{font-family:var(--font-mono);font-size:12.5px;overflow-wrap:anywhere}
 .aj pre{margin:0 0 10px;padding:10px;border-radius:10px;background:var(--soft);font:11.5px/1.5 var(--font-mono);overflow:auto}
 .hbtn.ico{width:44px;min-height:44px;padding:0;display:grid;place-items:center} .hbtn.ico[hidden]{display:none}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#F5B942;flex:none}
+.pill .dot{margin-right:7px;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+[data-st="ok"] .dot,.dot[data-st="ok"]{background:#2BD66B} [data-st="offline"] .dot,.dot[data-st="offline"]{background:#B4BEC4} [data-st="err"] .dot,.dot[data-st="err"]{background:#D93A24}
+.stl{display:flex;align-items:baseline;gap:8px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .seg button{border:0;background:none;border-radius:10px;padding:10px 8px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;min-height:42px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(19,36,31,.18)}
@@ -419,7 +423,7 @@ body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
             <h2>Tu cuenta</h2>
             <p class="auser" id="aUser"></p>
             <p class="hint" id="aRole"></p>
-            <p class="hint" id="aStatus" role="status"></p>
+            <p class="hint stl"><i class="dot" id="aDot" aria-hidden="true"></i><span id="aStatus" role="status"></span></p>
             <button type="button" class="btn" id="aRetry" data-act="cloudRetry">Reintentar</button>
             <button type="button" class="btn" id="aReset" data-act="aReset">Cambiar contraseña por correo</button>
             <button type="button" class="btn danger" id="aOut" data-act="cloudOut">Cerrar sesión</button>
@@ -1284,13 +1288,13 @@ function onlyUser(u){return !!(u&&u.email&&u.email.slice(-dom().length-1)==='@'+
 function userName(u){return onlyUser(u)?u.email.slice(0,-dom().length-1):(u.email||'tu cuenta')}
 function cloudUI(){
   var st=FB.status,u=FB.user,bad=!storeOK&&st!=='ok',p=$('#cloudPill');
-  var tx=bad?'No se guarda aquí':{connecting:'Conectando…',saving:'Guardando…',offline:'Sin conexión',err:'Revisar conexión'}[st]||'';
-  p.textContent=tx;p.hidden=!tx||!u;p.classList.toggle('err',st==='err'||bad);$('#roPill').hidden=!(u&&ro());
+  var tx=bad?'No se guarda aquí':{ok:'Conectado',connecting:'Conectando…',saving:'Guardando…',offline:'Sin conexión',err:'Revisar conexión'}[st];
+  p.innerHTML='<i class="dot" aria-hidden="true"></i>'+tx;p.hidden=!u;p.setAttribute('data-st',bad?'err':st);p.setAttribute('aria-label','Firebase: '+tx+'. Abrir Ajustes');p.classList.toggle('err',st==='err'||bad);$('#roPill').hidden=!(u&&ro());
   if(!u)return;
   $('#aUser').textContent=userName(u);
   $('#aRole').textContent=FB.role==='editar'?'Puedes ver y cambiar el espacio Principal, y tienes tu espacio privado.':FB.role?'Puedes ver el espacio Principal sin cambiarlo, y tienes tu espacio privado.':'Tienes tu espacio privado. Solo tu cuenta puede abrir tus simulaciones en esta página.';
-  $('#aStatus').textContent=FB.msg||{ok:ro()?'Al día.':'Todo guardado en tu cuenta.',connecting:'Conectando…',saving:'Subiendo cambios…',offline:'Sin conexión. Los cambios quedan en este dispositivo y se suben al volver el internet.',err:'Hay un problema con la conexión.'}[st];
-  $('#aStatus').classList.toggle('neg',st==='err');$('#aRetry').hidden=st!=='err';
+  $('#aStatus').textContent=FB.msg||{ok:ro()?'Conectado a Firebase. Al día.':'Conectado a Firebase. Todo guardado en tu cuenta.',connecting:'Conectando…',saving:'Subiendo cambios…',offline:'Sin conexión. Los cambios quedan en este dispositivo y se suben al volver el internet.',err:'Hay un problema con la conexión.'}[st];
+  $('#aStatus').classList.toggle('neg',st==='err');$('#aDot').setAttribute('data-st',bad?'err':st);$('#aRetry').hidden=st!=='err';
   $('#aUid').textContent=u.uid;$('#aReset').hidden=onlyUser(u);
   $('#aAdmin').hidden=!(FB.role==='editar'||FB.src==='local');$('#aFile').hidden=FB.src!=='local';
   $('#aNoRules').hidden=!FB.noRules;$('#aImport').hidden=ro();
@@ -1432,7 +1436,7 @@ function enter(sp,first){
 }
 function reveal(){
   FB.opening=false;gate(null);pinUI();cloudUI();
-  showTab(!FB.first||S.sims.length>1||FB.space==='principal'?'sims':'params');
+  showTab('sims');
 }
 function flush(){
   persist();push();
@@ -1652,7 +1656,8 @@ function boot(){
     var f=this.files&&this.files[0];if(!f)return;
     var r=new FileReader();r.onload=function(){importText(r.result)};r.onerror=function(){cloudMsg('No se pudo leer el archivo.',true)};r.readAsText(f);
   });
-  window.addEventListener('online',function(){if(FB.cfg&&!FB.auth)connect()});
+  window.addEventListener('online',function(){if(!FB.cfg)return;if(!FB.auth)connect();else if(FB.user&&FB.status==='offline')listen()});
+  window.addEventListener('offline',function(){if(FB.user&&FB.status!=='err')setCloud('offline')});
   connect();
 }
 

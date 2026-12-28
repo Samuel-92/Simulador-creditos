@@ -21,7 +21,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 /* Layout: navegación inferior en el celular y columna lateral en el computador; cada pestaña trae su propio color de cabecera (parámetros, general y cada subcrédito). */
 :root{
   --bg:#F2F5F3; --surface:#FFFFFF; --ink:#13241F; --muted:#5B6F68; --line:#D9E2DE; --soft:#E7EFEB;
-  --accent:#0B7A63; --accent-ink:#FFFFFF; --pos:#0B7A63; --neg:#C2492F; --warn:#B7791F; --amber:#E8A317;
+  --accent:#0B7A63; --accent-ink:#FFFFFF; --pos:#0B7A63; --neg:#B23A20; --warn:#875808; --amber:#E8A317;
   --h1:#0B7A63; --h2:#1B8FA8; --k:#0B7A63;
   --font-display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
   --font-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -196,7 +196,7 @@ tr.closed td{color:var(--muted);background:var(--surface) !important}
 .crow[hidden]{display:none}
 .crow.done{background:linear-gradient(90deg,color-mix(in srgb,var(--k) 10%,transparent),transparent 70%)}
 .crow.hasab{box-shadow:inset 4px 0 0 var(--amber)}
-.crow.closed{opacity:.55}
+.crow.closed .amtc,.crow.closed .grow{color:var(--muted)}
 .crow .grow{min-width:0}
 .crow .t{display:block;font-weight:500;overflow-wrap:anywhere}
 .crow .t b{font-weight:600}
@@ -289,6 +289,7 @@ body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
 .aj .auser{font-weight:600;font-size:17px;overflow-wrap:anywhere}
 .aj code{font-family:var(--font-mono);font-size:12.5px;overflow-wrap:anywhere}
 .aj pre{margin:0 0 10px;padding:10px;border-radius:10px;background:var(--soft);font:11.5px/1.5 var(--font-mono);overflow:auto}
+.hbtn.ico{width:44px;min-height:44px;padding:0;display:grid;place-items:center} .hbtn.ico[hidden]{display:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .seg button{border:0;background:none;border-radius:10px;padding:10px 8px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;min-height:42px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(19,36,31,.18)}
@@ -296,8 +297,8 @@ body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
 .readonly [data-act="markDue"],.readonly [data-act="clearAll"],.readonly [data-act="fillGap"],.readonly [data-act="goalMake"]{display:none}
 .readonly .f input:disabled,.readonly .f select:disabled,.readonly .rowin:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink);background:var(--soft)}
 .go:disabled,.readonly .chip{cursor:default}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-tab="ajustes"]{--k:#A3B4D6}}
-:root[data-theme="dark"] body[data-tab="ajustes"]{--k:#A3B4D6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-tab="ajustes"]{--k:#A3B4D6} :root:not([data-theme="light"]) body[data-tab="params"],:root:not([data-theme="light"]) body[data-tab="tit"]{--k:#3FC9A5} :root:not([data-theme="light"]) body[data-tab="sims"]{--k:#74BECB} :root:not([data-theme="light"]) .tag.on{color:#06231C}}
+:root[data-theme="dark"] body[data-tab="ajustes"]{--k:#A3B4D6} :root[data-theme="dark"] body[data-tab="params"],:root[data-theme="dark"] body[data-tab="tit"]{--k:#3FC9A5} :root[data-theme="dark"] body[data-tab="sims"]{--k:#74BECB} :root[data-theme="dark"] .tag.on{color:#06231C}
 </style>
 </head>
 <body>
@@ -353,7 +354,7 @@ body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
   <main>
     <header class="top">
       <div><p class="eyebrow" id="eyebrow"></p><h1 id="title"></h1></div>
-      <div class="top-r"><span id="roPill" class="pill" hidden>Solo lectura</span><button id="cloudPill" class="pill" type="button" data-act="tab" data-tab="ajustes" hidden></button><button id="themeBtn" class="hbtn" type="button" data-act="theme">🌙 Modo noche</button><button id="pdfBtn" class="hbtn" type="button" data-act="pdf">⬇ PDF</button><button id="pinBtn" class="hbtn" type="button" aria-pressed="false">📌 Fijar</button></div>
+      <div class="top-r"><span id="roPill" class="pill" hidden>Solo lectura</span><button id="cloudPill" class="pill" type="button" data-act="tab" data-tab="ajustes" hidden></button><button id="themeBtn" class="hbtn ico" type="button" data-act="theme"></button><button id="pdfBtn" class="hbtn" type="button" data-act="pdf">⬇ PDF</button><button id="pinBtn" class="hbtn" type="button" aria-pressed="false">📌 Fijar</button></div>
     </header>
 
     <div class="stack">
@@ -902,9 +903,10 @@ function topKpis(k){
   var a=M.s[k].sim,b=M.s[k].real,nc=M.nc[k],paid=0;
   if(k==='gen'){M.real.gen.forEach(function(r){if(r.st==='Pagada')paid++})}
   else{for(var n=1;n<=P.plazo;n++)if(R[k][n].paid&&M.real[k][n-1].live)paid++}
+  var cnt=function(s){var c=0;for(var q=1;q<=P.plazo;q++)if(R[s][q].paid&&M.real[s][q-1].live)c++;return c};
   var d=function(x,y){return '<span class="'+dcls(x,y)+'">'+sgn(y-x)+'</span>'};
   return '<div class="kpis">'+
-    kpi('Cuotas pagadas',paid+' de '+P.plazo,fmt(M.monto[k])+((k==='gen'||P.simple)?'':' · '+pct(M.share[k])+' del total'))+
+    kpi(k==='gen'&&!P.simple?'Cuotas pagadas por ambos':'Cuotas pagadas',paid+' de '+P.plazo,k==='gen'&&!P.simple?esc(P.nameT)+' '+cnt('tit')+' · '+esc(P.nameS)+' '+cnt('otr'):fmt(M.monto[k])+(P.simple?'':' · '+pct(M.share[k])+' del total'))+
     kpi('Saldo '+(nc>0?'a la cuota '+nc:'actual'),compact(b.cutSaldo),'plan '+compact(a.cutSaldo)+' · '+d(a.cutSaldo,b.cutSaldo))+
     kpi('Intereses totales',b.open?'Sin final':compact(b.inter),b.open||a.open?'':'plan '+compact(a.inter)+' · '+d(a.inter,b.inter))+
     kpi('Termina',finTxt(b),b.open||a.open?'':'plan '+fmtD(a.fin)+' · '+b.meses+' de '+a.meses+' cuotas')+'</div>';
@@ -1370,7 +1372,7 @@ function connect(){
     return withTimeout(ensureSDK(),25000).then(function(){
       if(run!==FB.run)return;
       FB.app=window.firebase.initializeApp(FB.cfg,'credito_'+FB.cfg.projectId);
-      FB.auth=FB.app.auth();FB.db=FB.app.firestore();
+      FB.auth=FB.app.auth();FB.auth.languageCode='es';FB.db=FB.app.firestore();
       return withTimeout(new Promise(function(res,rej){
         FB.unsubAuth=FB.auth.onAuthStateChanged(function(u){if(run!==FB.run)return;if(u)onLogin(u);else onLogout();res()},rej);
       }),20000);
@@ -1556,10 +1558,24 @@ function copyText(b,tx,node){
   if(navigator.clipboard)navigator.clipboard.writeText(tx).then(ok,sel);else sel();
 }
 function forgetCfg(){try{localStorage.removeItem(KEY_FB)}catch(e){}disconnect().then(connect)}
-/* tema claro u oscuro, guardado en este dispositivo */
-function isDark(){var a=document.documentElement.getAttribute('data-theme');return a?a==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
-function themeUI(){var d=isDark();$('#themeBtn').textContent=d?'☀️ Modo día':'🌙 Modo noche'}
-function toggleTheme(){var v=isDark()?'light':'dark';document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem(KEY_TH,v)}catch(e){}themeUI()}
+/* tema: automático (sigue al dispositivo), claro u oscuro; se guarda en este dispositivo */
+var TH={
+  auto:['Automático','<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'],
+  light:['Claro','<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/>'],
+  dark:['Oscuro','<path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/>']
+};
+function themeNow(){var a=document.documentElement.getAttribute('data-theme');return a==='dark'||a==='light'?a:'auto'}
+function themeUI(){
+  var m=themeNow(),b=$('#themeBtn');
+  b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TH[m][1]+'</svg>';
+  b.setAttribute('data-m',m);b.setAttribute('aria-label','Tema: '+TH[m][0]+'. Tocar para cambiar');b.title='Tema: '+TH[m][0];
+}
+function toggleTheme(){
+  var m={auto:'light',light:'dark',dark:'auto'}[themeNow()],r=document.documentElement;
+  if(m==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',m);
+  try{if(m==='auto')localStorage.removeItem(KEY_TH);else localStorage.setItem(KEY_TH,m)}catch(e){}
+  themeUI();toast('Tema '+TH[m][0].toLowerCase()+(m==='auto'?': sigue al de tu dispositivo':''));
+}
 var CLOUD={
   gMode:function(b){loginMode(b.getAttribute('data-m'))},
   gForgot:function(){
@@ -1630,7 +1646,6 @@ function importText(tx){
 }
 function boot(){
   themeUI();
-  if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',themeUI)}
   Array.prototype.forEach.call(document.querySelectorAll('.rules'),function(e){e.textContent=RULES});
   $('#gForm').addEventListener('submit',function(e){e.preventDefault();loginGo()});
   $('#cFile').addEventListener('change',function(){
@@ -1695,7 +1710,7 @@ $('#sheetForm').addEventListener('submit',function(e){
 });
 $('#nsBase').addEventListener('change',function(){$('#nsTipo').value=this.value==='ejemplo'?'sub':(getv('tipo')==='simple'?'simple':'sub')});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('#sheet').hidden)closeSheet();if(!$('#pdfSheet').hidden)closePdf();}});
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')persist()});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){persist();push()}});
 window.addEventListener('pagehide',persist);
 ['v-otr','v-tit'].forEach(function(id){
   $('#'+id).addEventListener('change',function(e){

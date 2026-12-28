@@ -70,7 +70,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   nav button{flex-direction:row;gap:12px;text-align:left;font-size:15px;padding:11px 12px}
   main{padding-block:32px 48px}
 }
-header.top{position:relative;overflow:hidden;padding:20px 20px 18px;border-radius:24px;color:#fff;background:linear-gradient(135deg,var(--h1),var(--h2));box-shadow:0 18px 36px -22px var(--h1);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header.top{position:relative;overflow:hidden;padding:16px 16px 18px 20px;border-radius:24px;color:#fff;background:linear-gradient(135deg,var(--h1),var(--h2));box-shadow:0 18px 36px -22px var(--h1);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}
+header.top h1{grid-column:1 / -1}
+header.top .eyebrow{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.corner{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:30px}
+.corner .pill,.ico{position:relative}
+.corner .pill::after,.ico::after{content:"";position:absolute;inset:-7px -3px}
+.corner button.pill{font-size:10px;padding:0 9px;min-height:24px;display:inline-flex;align-items:center}
+.ico{width:28px;height:28px;padding:0;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ico svg{width:16px;height:16px}
+.ico:hover{background:rgba(255,255,255,.28)}
+header.top .top-r{grid-column:1 / -1;margin-top:8px}
+header.top .top-r:not(:has(>:not([hidden]))){display:none}
+@media (min-width:700px){header.top h1{grid-column:1} header.top .top-r{grid-column:2;margin-top:0;justify-content:flex-end}}
+.fbar{display:flex;justify-content:flex-end;margin:8px 4px -10px}
 header.top::before{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 68%);pointer-events:none}
 header.top::after{content:"";position:absolute;left:38%;bottom:-90px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);pointer-events:none}
 header.top>*{position:relative;z-index:1}
@@ -174,6 +187,7 @@ details.det{border:1px solid var(--line);border-radius:12px;padding:0 14px;backg
 details.det summary{cursor:pointer;padding:12px 0;font-size:14px;font-weight:600;color:var(--muted)}
 details.det[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
 details.det ol,details.det ul{margin:0 0 12px;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.tw:focus-visible{outline:2px solid var(--k);outline-offset:2px}
 .tw{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:560px}
 table{border-collapse:collapse;width:100%;font-family:var(--font-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -289,9 +303,8 @@ body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
 .aj .auser{font-weight:600;font-size:17px;overflow-wrap:anywhere}
 .aj code{font-family:var(--font-mono);font-size:12.5px;overflow-wrap:anywhere}
 .aj pre{margin:0 0 10px;padding:10px;border-radius:10px;background:var(--soft);font:11.5px/1.5 var(--font-mono);overflow:auto}
-.hbtn.ico{width:44px;min-height:44px;padding:0;display:grid;place-items:center} .hbtn.ico[hidden]{display:none}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#F5B942;flex:none}
-.pill .dot{margin-right:7px;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.pill .dot{width:7px;height:7px;margin-right:6px;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
 [data-st="ok"] .dot,.dot[data-st="ok"]{background:#2BD66B} [data-st="offline"] .dot,.dot[data-st="offline"]{background:#B4BEC4} [data-st="err"] .dot,.dot[data-st="err"]{background:#D93A24}
 .stl{display:flex;align-items:baseline;gap:8px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
@@ -357,16 +370,19 @@ body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
   </nav>
   <main>
     <header class="top">
-      <div><p class="eyebrow" id="eyebrow"></p><h1 id="title"></h1></div>
-      <div class="top-r"><span id="roPill" class="pill" hidden>Solo lectura</span><button id="cloudPill" class="pill" type="button" data-act="tab" data-tab="ajustes" hidden></button><button id="themeBtn" class="hbtn ico" type="button" data-act="theme"></button><button id="pdfBtn" class="hbtn" type="button" data-act="pdf">⬇ PDF</button><button id="pinBtn" class="hbtn" type="button" aria-pressed="false">📌 Fijar</button></div>
+      <p class="eyebrow" id="eyebrow"></p>
+      <div class="corner"><button id="cloudPill" class="pill" type="button" data-act="tab" data-tab="ajustes" hidden></button><button id="themeBtn" class="ico" type="button" data-act="theme"></button></div>
+      <h1 id="title"></h1>
+      <div class="top-r"><span id="roPill" class="pill" hidden>Solo lectura</span><button id="pdfBtn" class="hbtn" type="button" data-act="pdf">⬇ PDF</button><button id="pinBtn" class="hbtn" type="button" aria-pressed="false">📌 Fijar</button></div>
     </header>
+    <div class="fbar" id="fbar"><button type="button" class="lnk" id="foldAll" data-act="foldAll">Encoger todo</button></div>
 
     <div class="stack">
       <div class="view" id="v-sims" hidden></div>
       <div class="view" id="v-params" hidden>
         <div class="stack" style="margin-top:0">
-          <section class="card">
-            <h2>Condiciones del crédito</h2>
+          <section class="card" data-f="params.datos">
+            <h2>Datos del crédito</h2>
             <div class="grid2">
               <label class="f" style="grid-column:1 / -1">Nombre de la simulación<input id="simname" type="text" maxlength="60" autocomplete="off"></label>
               <div class="f" style="grid-column:1 / -1"><span>Tipo de crédito</span>
@@ -378,24 +394,46 @@ body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
                 <div class="subrow"><label class="f">Subcrédito 1<input id="nameT" type="text" maxlength="30" value="Titular" autocomplete="off"></label><label class="f">Monto (COP)<input id="titular" class="money" type="text" inputmode="numeric" value="12.000.000"></label></div>
                 <div class="subrow"><label class="f">Subcrédito 2<input id="nameS" type="text" maxlength="30" value="Persona 2" autocomplete="off"></label><label class="f">Monto (el resto)<input id="resto" class="money" type="text" readonly></label></div>
               </div>
+            </div>
+            <p class="hint">Los valores iniciales son un ejemplo: reemplázalos por los de tu crédito.</p>
+          </section>
+          <section class="card" data-f="params.tasa">
+            <h2>Tasa de interés</h2>
+            <div class="grid2">
               <label class="f">Tasa de interés (%)<input id="tasa" class="money" type="text" inputmode="decimal" value="18"></label>
               <label class="f">Tipo de tasa
                 <select id="ttasa"><option value="na">Nominal anual (mes vencido)</option><option value="ea">Efectiva anual</option><option value="nm">Nominal mensual</option><option value="em">Efectiva mensual</option></select></label>
               <div class="eqbox" style="grid-column:1 / -1"><div id="eqs" class="eqs" aria-live="polite"></div><p id="eqNote" class="hint"></p></div>
+            </div>
+            <p class="hint">La tasa se convierte a su nominal anual equivalente con pago mensual.</p>
+          </section>
+          <section class="card" data-f="params.plazo">
+            <h2>Plazo y fechas</h2>
+            <div class="grid2">
               <label class="f">Plazo (cuotas, máx. 120)<input id="plazo" class="money" type="text" inputmode="numeric" value="48"></label>
               <label class="f">Fecha de desembolso<input id="fdes" type="date" value="2027-01-05"></label>
               <label class="f">Fecha de la primera cuota<input id="fprim" type="date" value="2027-02-05"><small>El día de este mes es el día de pago.</small></label>
+            </div>
+          </section>
+          <section class="card" data-f="params.cuota">
+            <h2>Cuota, seguro y gastos</h2>
+            <div class="grid2">
+              <label class="f">Cuota de capital + interés del banco<input id="cuotaX" class="money" type="text" inputmode="numeric" value="" placeholder="Automática"><small id="xInfo"></small></label>
               <label class="f">Seguro mensual (COP)<input id="seguro" class="money" type="text" inputmode="numeric" value="18.000"></label>
               <label class="f">Gastos por cuota (COP)<input id="gastos" class="money" type="text" inputmode="numeric" value="0"></label>
-              <label class="f">Cuota de capital + interés del banco<input id="cuotaX" class="money" type="text" inputmode="numeric" value="" placeholder="Automática"><small id="xInfo"></small></label>
+              <label class="f">Gastos en la primera cuota
+                <select id="gas1"><option value="normal">Iguales a los demás meses</option><option value="doble">Dobles</option></select></label>
+            </div>
+            <p class="hint">Si dejas vacía la cuota del banco, se calcula sola (la que cierra el crédito en la última cuota); también puedes escribir la que te dio el banco. El seguro de la primera cuota se cobra según los días desde el desembolso.</p>
+          </section>
+          <section class="card" data-f="params.calc">
+            <h2>Cómo se calcula</h2>
+            <div class="grid2">
               <label class="f">Si abonas a capital
                 <select id="modo"><option value="plazo">Reducir el plazo (cuota fija)</option><option value="cuota">Reducir la cuota (plazo fijo)</option></select></label>
               <label class="f">Cómo liquida el interés
                 <select id="base"><option value="dias">Días reales, año de 360</option><option value="30">Meses de 30 días</option><option value="365">Días reales, año de 365</option></select><small>Está en el plan de pagos o en el contrato. Si el interés sube y baja según los días del mes, es por días reales.</small></label>
-              <label class="f">Gastos en la primera cuota
-                <select id="gas1"><option value="normal">Iguales a los demás meses</option><option value="doble">Dobles</option></select></label>
             </div>
-            <p class="hint">Los valores iniciales son un ejemplo: reemplázalos por los de tu crédito. La tasa se convierte a su nominal anual equivalente con pago mensual, y el interés se liquida como elijas en «Cómo liquida el interés». El seguro de la primera cuota se cobra según los días desde el desembolso. Si dejas vacía la cuota del banco, se calcula sola (la que cierra el crédito en la última cuota); también puedes escribir la que te dio el banco.</p>
           </section>
           <div id="paramOut" class="stack" style="margin-top:0"></div>
           <details class="det">
@@ -419,7 +457,7 @@ body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
         <div class="stack" style="margin-top:0">
           <p id="cloudMsg" class="cmsg" role="alert"></p>
           <div id="aNoRules" class="notice warn" hidden><b>Falta publicar las reglas nuevas en Firebase.</b> Mientras tanto no se puede abrir el espacio Principal. Cópialas más abajo, en «Compartir la página».</div>
-          <section class="card aj">
+          <section class="card aj" data-f="ajustes.cuenta">
             <h2>Tu cuenta</h2>
             <p class="auser" id="aUser"></p>
             <p class="hint" id="aRole"></p>
@@ -429,14 +467,14 @@ body[data-tab="ajustes"]{--h1:#46525B;--h2:#5C6B8A;--k:#5C6B8A}
             <button type="button" class="btn danger" id="aOut" data-act="cloudOut">Cerrar sesión</button>
             <p class="hint">Código de tu cuenta (UID): <code id="aUid"></code> <button type="button" class="lnk" data-act="aCopyUid">Copiar</button></p>
           </section>
-          <section class="card aj">
+          <section class="card aj" data-f="ajustes.respaldo">
             <h2>Respaldo</h2>
             <p class="hint">Guarda o recupera las simulaciones del espacio que tienes abierto. El archivo contiene los datos del crédito: guárdalo en un lugar privado y no lo subas a GitHub.</p>
             <button type="button" class="btn" data-act="cloudExport">Descargar respaldo</button>
             <button type="button" class="btn" id="aImport" data-act="cloudImport">Importar respaldo</button>
             <input id="cFile" type="file" accept=".json,application/json" hidden>
           </section>
-          <section class="card aj" id="aAdmin">
+          <section class="card aj" id="aAdmin" data-f="ajustes.compartir">
             <h2>Compartir la página</h2>
             <div id="aFile" class="aj">
               <p class="hint">Para que otras personas entren sin pegar la configuración, descarga este archivo y súbelo a GitHub en la misma carpeta que index.html.</p>
@@ -729,7 +767,7 @@ function paramHTML(){
   else if(plan)out+='<div class="notice warn"><b>Parámetros distintos al plan del banco.</b> El simulador recalcula con los datos de arriba. Con tasa '+esc(plan.p.tasa)+'% nominal anual, '+plan.rows.length+' cuotas y primera cuota el '+fmtD(parseDate(plan.p.fprim,null))+' debe coincidir con su plan.</div>';
   if(!P.simple){
     var cc=function(key,cls){return '<button type="button" class="credcard '+cls+'" data-act="tab" data-tab="'+key+'"><h3>'+esc(lab(key))+'</h3><div class="big">'+fmt((P.X+P.seguro+P.gastos)*M.share[key])+'</div><span class="s">'+(key==='gen'?'cuota mensual':'subcrédito · cuota mensual')+' · '+fmt(M.monto[key])+(key==='gen'?'':' · '+pct(M.share[key])+' del total')+'</span></button>'};
-    out+='<section class="card"><h2>Crédito general y subcréditos</h2><div class="credgrid">'+cc('gen','c-gen')+cc('tit','c-tit')+cc('otr','c-otr')+'</div><p class="hint">El crédito general es la suma exacta de los dos subcréditos. Toca una tarjeta para abrirla.</p></section>';
+    out+='<section class="card" data-f="params.subs" data-s="'+esc(P.nameT)+' '+compact(P.tit)+' · '+esc(P.nameS)+' '+compact(P.otr)+'"><h2>Crédito general y subcréditos</h2><div class="credgrid">'+cc('gen','c-gen')+cc('tit','c-tit')+cc('otr','c-otr')+'</div><p class="hint">El crédito general es la suma exacta de los dos subcréditos. Toca una tarjeta para abrirla.</p></section>';
   }
   $('#eqs').innerHTML=['na','ea','nm','em'].map(function(k){return '<div class="eq'+(k===P.ttasa?' on':'')+'"><span>'+TT[k].n.charAt(0).toUpperCase()+TT[k].n.slice(1)+'</span><b>'+(k===P.ttasa?rateIn(P):rateTxt(fromNA(P.tasa,k),k==='na'||k==='ea'?2:4).replace(/(,\d\d)0+%$/,'$1%'))+'</b></div>'}).join('');
   $('#eqNote').textContent='Son la misma tasa expresada de cuatro formas. Como el crédito se paga cada mes, la nominal mensual y la efectiva mensual coinciden; la diferencia aparece al pasarla al año.';
@@ -787,16 +825,16 @@ function lineLegend(k){return '<div class="legend"><span><i class="s"></i>Plan</
 function chartsHTML(k){
   var a=M.s[k].sim,b=M.s[k].real;
   if(b.open)return '';
-  var h='<section class="card"><h2>Saldo de capital</h2>'+plotHTML('saldo',k,'Saldo de capital por cuota, plan y real')+lineLegend(k)+'</section>';
+  var h='<section class="card" data-f="'+k+'.saldo" data-s="'+(M.nc[k]>0?'A la cuota '+M.nc[k]+': ':'')+compact(b.cutSaldo)+' · plan '+compact(a.cutSaldo)+'"><h2>Saldo de capital</h2>'+plotHTML('saldo',k,'Saldo de capital por cuota, plan y real')+lineLegend(k)+'</section>';
   var sv=a.open?0:a.inter-b.inter,dn=a.meses-b.meses;
-  h+='<section class="card"><h2>Ahorro por abonos</h2>';
+  h+='<section class="card" data-f="'+k+'.inter" data-s="'+(b.ab>0?(sv>=0?compact(sv)+' menos':compact(-sv)+' más')+' de intereses':'Sin abonos todavía')+'"><h2>Ahorro por abonos</h2>';
   if(b.ab>0){
     h+='<p class="lead">'+(sv>=0?'Pagas <b class="pos">'+fmt(sv)+'</b> menos de intereses':'Pagas <b class="neg">'+fmt(-sv)+'</b> más de intereses')+(dn>0?' y terminas <b>'+dn+' '+(dn===1?'cuota':'cuotas')+' antes</b>.':dn<0?' y terminas '+(-dn)+' cuotas después.':' con el mismo plazo.')+'</p>'+plotHTML('inter',k,'Interés acumulado por cuota, plan y real')+lineLegend(k)+'<p class="note">Interés acumulado. La distancia entre las dos líneas es la diferencia frente al plan, contando abonos y pagos distintos al programado.</p>';
   }else h+='<p class="hint" style="margin-top:0">Cuando registres un abono a capital, aquí verás cuánto interés te ahorra y cuántas cuotas te quita.</p>';
   h+='</section>';
   var ys=yearData(k);
-  h+='<section class="card"><h2>Qué pagas cada año</h2>'+plotHTML('anual',k,'Capital, interés y seguro pagados por año')+L3+
-    '<details class="det" style="margin-top:12px"><summary>Ver en tabla</summary><div class="tw" style="margin-bottom:12px"><table class="ytab"><thead><tr><th>Año</th><th>Capital y abonos</th><th>Interés</th><th>Seguro y gastos</th><th>Total</th></tr></thead><tbody>'+
+  h+='<section class="card" data-f="'+k+'.anual" data-s="Total '+compact(b.total)+' en '+ys.length+' años"><h2>Qué pagas cada año</h2>'+plotHTML('anual',k,'Capital, interés y seguro pagados por año')+L3+
+    '<details class="det" style="margin-top:12px"><summary>Ver en tabla</summary><div class="tw" tabindex="0" role="region" aria-label="Tabla" style="margin-bottom:12px"><table class="ytab"><thead><tr><th>Año</th><th>Capital y abonos</th><th>Interés</th><th>Seguro y gastos</th><th>Total</th></tr></thead><tbody>'+
     ys.map(function(y){return '<tr><td>'+y.y+'</td><td>'+grp(y.c)+'</td><td>'+grp(y.i)+'</td><td>'+grp(y.s)+'</td><td>'+grp(y.c+y.i+y.s)+'</td></tr>'}).join('')+'</tbody></table></div></details></section>';
   return h;
 }
@@ -825,7 +863,7 @@ function drawPlot(el){
     var d=lineData(c,k),nt2=nice(Math.max(Math.max.apply(null,d.plan),Math.max.apply(null,d.real))),X=function(n){return L+w*n/d.N},Y2=function(v){return T+h*(1-v/nt2.top)};
     grid(nt2,Y2);
     var st=[1,2,3,6,12,24,36,48].filter(function(q){return d.N/q*40<=w})[0]||48;
-    for(var n=0;n<=d.N;n+=st)s+='<text x="'+f1(X(n))+'" y="'+(H-7)+'" text-anchor="'+(n===0?'start':X(n)>W-Rm-10?'end':'middle')+'">'+(n===0?'cuota 0':n)+'</text>';
+    for(var n=0;n<=d.N;n+=st)s+='<text x="'+f1(X(n))+'" y="'+(H-7)+'" text-anchor="'+(n===0?'start':X(n)>W-Rm-10?'end':'middle')+'">'+(n===0&&w*st/d.N>62?'cuota 0':n)+'</text>';
     var path=function(v){return v.map(function(q,i){return (i?'L':'M')+f1(X(i))+','+f1(Y2(q))}).join('')};
     if(c==='saldo')s+='<path class="wash" d="'+path(d.real)+'L'+f1(X(d.real.length-1))+','+f1(Y2(0))+'L'+L+','+f1(Y2(0))+'Z"/>';
     if(M.nc[k]>0)s+='<line class="lc" x1="'+f1(X(M.nc[k]))+'" x2="'+f1(X(M.nc[k]))+'" y1="'+T+'" y2="'+(T+h)+'"/>';
@@ -889,7 +927,7 @@ function goalHTML(s){
   if(M.s[s].real.open||!k0||end-k0<1)return '';
   var t=GOAL[s];if(!(t>=k0&&t<end))t=GOAL[s]=Math.max(k0,Math.min(end-1,end-12>k0?end-12:Math.floor((k0+end)/2)));
   var o='';for(var k=end-1;k>=k0;k--)o+='<option value="'+k+'"'+(k===t?' selected':'')+'>Cuota '+k+' · '+fmtD(P.dates[k])+'</option>';
-  return '<section class="card"><h2>Terminar antes</h2><p class="hint" style="margin:0 0 12px">Hoy terminas en la cuota '+end+', el '+fmtD(P.dates[end])+'. Elige cuándo quieres terminar.</p><label class="f">Quiero terminar en<select data-goal="'+s+'">'+o+'</select></label><div id="gr-'+s+'">'+goalRes(s,k0,t)+'</div></section>';
+  return '<section class="card" data-f="'+s+'.meta" data-s="Hoy terminas el '+fmtD(P.dates[end])+'"><h2>Terminar antes</h2><p class="hint" style="margin:0 0 12px">Hoy terminas en la cuota '+end+', el '+fmtD(P.dates[end])+'. Elige cuándo quieres terminar.</p><label class="f">Quiero terminar en<select data-goal="'+s+'">'+o+'</select></label><div id="gr-'+s+'">'+goalRes(s,k0,t)+'</div></section>';
 }
 function goalRes(s,k0,t){
   var cur=M.s[s].real.inter,one=goalSolve(s,k0,t,false),all=goalSolve(s,k0,t,true);
@@ -910,7 +948,7 @@ function topKpis(k){
   var cnt=function(s){var c=0;for(var q=1;q<=P.plazo;q++)if(R[s][q].paid&&M.real[s][q-1].live)c++;return c};
   var d=function(x,y){return '<span class="'+dcls(x,y)+'">'+sgn(y-x)+'</span>'};
   return '<div class="kpis">'+
-    kpi(k==='gen'&&!P.simple?'Cuotas pagadas por ambos':'Cuotas pagadas',paid+' de '+P.plazo,k==='gen'&&!P.simple?esc(P.nameT)+' '+cnt('tit')+' · '+esc(P.nameS)+' '+cnt('otr'):fmt(M.monto[k])+(P.simple?'':' · '+pct(M.share[k])+' del total'))+
+    kpi(k==='gen'&&!P.simple?'Cuotas pagadas por ambos':'Cuotas pagadas',paid+' de '+P.plazo,k==='gen'&&!P.simple?esc(P.nameT)+': '+cnt('tit')+' · '+esc(P.nameS)+': '+cnt('otr'):fmt(M.monto[k])+(P.simple?'':' · '+pct(M.share[k])+' del total'))+
     kpi('Saldo '+(nc>0?'a la cuota '+nc:'actual'),compact(b.cutSaldo),'plan '+compact(a.cutSaldo)+' · '+d(a.cutSaldo,b.cutSaldo))+
     kpi('Intereses totales',b.open?'Sin final':compact(b.inter),b.open||a.open?'':'plan '+compact(a.inter)+' · '+d(a.inter,b.inter))+
     kpi('Termina',finTxt(b),b.open||a.open?'':'plan '+fmtD(a.fin)+' · '+b.meses+' de '+a.meses+' cuotas')+'</div>';
@@ -925,10 +963,10 @@ function genHTML(){
   var okAll=M.s.gen.real.ok&&M.s.tit.real.ok&&M.s.otr.real.ok,paidG=0;
   real.forEach(function(x){if(x.st==='Pagada')paidG++});
   return '<div class="stack" style="margin-top:0">'+topKpis('gen')+openNotice()+gapNotice('tit')+(P.simple?'':gapNotice('otr'))+chartsHTML('gen')+
-    '<section class="card"><h2>Real contra plan del banco</h2>'+cmpTable('gen')+
+    '<section class="card" data-f="gen.cmp" data-s="'+(M.s.gen.real.open||M.s.gen.sim.open?'':'Total a pagar: '+sgn(M.s.gen.real.total-M.s.gen.sim.total)+' frente al plan')+'"><h2>Real contra plan del banco</h2>'+cmpTable('gen')+
     '<p class="note">'+(M.nc.gen>0?'Los valores «a la cuota '+M.nc.gen+'» llegan hasta la última cuota marcada como pagada'+(P.simple?'.':' en los subcréditos.'):'Aún no hay cuotas marcadas como pagadas. Márcalas en '+(P.simple?'«Registro»':'«'+esc(P.nameT)+'» y «'+esc(P.nameS)+'»')+' para ver la comparación.')+' En verde, lo que te conviene frente al plan; en rojo, lo que te cuesta más.</p></section>'+
     '<section class="card"><button type="button" class="ghb" data-act="fold" data-k="gen" aria-expanded="'+(OPEN.gen?'true':'false')+'" aria-controls="fold-gen"><span class="grow"><h2>Amortización cuota por cuota</h2><span class="sumline">Plan de '+P.plazo+' cuotas · '+paidG+' pagadas · '+(M.s.gen.real.open?'no termina con esta cuota':'real termina en la cuota '+lastLive(real))+'</span></span><span class="chv" aria-hidden="true">›</span></button>'+
-    '<div class="foldbody" id="fold-gen"'+(OPEN.gen?'':' hidden')+'><div class="tw"><table><thead><tr><th>Nº</th><th>Fecha</th><th>Estado</th><th class="s">Cuota plan</th><th class="s">Saldo plan</th><th>Cuota real</th><th>Abono</th><th>Saldo real</th><th>Dif. saldo</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="foldbody" id="fold-gen"'+(OPEN.gen?'':' hidden')+'><div class="tw" tabindex="0" role="region" aria-label="Tabla"><table><thead><tr><th>Nº</th><th>Fecha</th><th>Estado</th><th class="s">Cuota plan</th><th class="s">Saldo plan</th><th>Cuota real</th><th>Abono</th><th>Saldo real</th><th>Dif. saldo</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<p class="note">Cuota = capital + interés + seguro + gastos'+(P.simple?'.':', suma de los dos subcréditos. Estado «Parcial»: solo uno de los dos tiene la cuota pagada.')+' Filas naranja: con abono a capital. '+(okAll?'Cuadre OK: capital + abonos = monto.':'Revisar: no cuadra con el monto.')+'</p></div></section></div>';
 }
 function subSkeleton(s){
@@ -974,6 +1012,56 @@ function patchSub(s){
     el.querySelector('[data-f="pago"]').placeholder=grp(m.G);
   }
 }
+/* secciones plegables: cada tarjeta con data-f se abre o se encoge desde su título; se recuerda en este dispositivo */
+var KEY_PL='simulador-credito-plegado',FOLD={};
+try{FOLD=JSON.parse(localStorage.getItem(KEY_PL)||'{}')||{}}catch(e){FOLD={}}
+['gen','tit','otr'].forEach(function(k){OPEN[k]=FOLD['abre.'+k]===1});
+function saveFold(){try{localStorage.setItem(KEY_PL,JSON.stringify(FOLD))}catch(e){}}
+function foldShow(c){
+  var off=FOLD[c.getAttribute('data-f')]===1,b=c.firstElementChild,s=b.querySelector('.sumline');
+  b.setAttribute('aria-expanded',String(!off));c.lastElementChild.hidden=off;s.hidden=!off||!s.textContent;
+}
+function foldify(v){
+  Array.prototype.forEach.call(v.querySelectorAll('section[data-f]'),function(c){
+    if(!c.firstElementChild.classList.contains('ghb')){
+      var b=document.createElement('button'),g=document.createElement('span'),s=document.createElement('span'),x=document.createElement('span'),d=document.createElement('div'),id='pl-'+c.getAttribute('data-f').replace('.','-');
+      b.type='button';b.className='ghb';b.setAttribute('data-act','cfold');b.setAttribute('aria-controls',id);
+      g.className='grow';s.className='sumline';s.textContent=c.getAttribute('data-s')||'';x.className='chv';x.textContent='›';x.setAttribute('aria-hidden','true');
+      d.className='foldbody'+(c.classList.contains('aj')?' aj':'');d.id=id;
+      g.appendChild(c.querySelector('h2'));g.appendChild(s);b.appendChild(g);b.appendChild(x);
+      while(c.firstChild)d.appendChild(c.firstChild);
+      c.appendChild(b);c.appendChild(d);
+    }
+    foldShow(c);
+  });
+}
+function foldSum(id,tx){var c=document.querySelector('section[data-f="'+id+'"]'),s=c&&c.querySelector('.sumline');if(s){s.textContent=tx;foldShow(c)}}
+function foldSums(){
+  var mo={plazo:'Abonos reducen el plazo',cuota:'Abonos reducen la cuota'},ba={dias:'días reales, año de 360','30':'meses de 30 días','365':'días reales, año de 365'};
+  foldSum('params.datos',fmt(P.monto)+(P.simple?' · sin subcréditos':' · '+P.nameT+' y '+P.nameS));
+  foldSum('params.tasa',rateIn(P)+' '+TT[P.ttasa].n+(P.ttasa==='ea'?'':' · '+rateTxt(fromNA(P.tasa,'ea'))+' efectiva anual'));
+  foldSum('params.plazo',P.plazo+' cuotas · la primera el '+fmtD(P.first));
+  foldSum('params.cuota',fmt(P.X+P.seguro+P.gastos)+' al mes'+(P.Xin>0?'':' · cuota automática'));
+  foldSum('params.calc',mo[P.modo]+' · '+ba[P.base]);
+  foldSum('ajustes.cuenta',FB.user?userName(FB.user):'');foldSum('ajustes.respaldo','Descargar o importar');foldSum('ajustes.compartir','Autorizar personas y reglas');
+}
+function viewFolds(){var v=$('#v-'+tab);return {c:v.querySelectorAll('section[data-f]:not([hidden])'),a:v.querySelector('[data-act="fold"]')}}
+function foldBar(){
+  var f=viewFolds(),any=!!OPEN[tab]&&!!f.a;
+  Array.prototype.forEach.call(f.c,function(c){if(FOLD[c.getAttribute('data-f')]!==1)any=true});
+  $('#fbar').hidden=tab==='sims'||!(f.c.length||f.a);$('#foldAll').textContent=any?'Encoger todo':'Desplegar todo';$('#foldAll').setAttribute('data-open',any?'1':'');
+}
+function amortFold(k,on){
+  OPEN[k]=on;if(on)FOLD['abre.'+k]=1;else delete FOLD['abre.'+k];
+  var b=document.querySelector('[data-act="fold"][data-k="'+k+'"]'),d=document.getElementById('fold-'+k);
+  if(b)b.setAttribute('aria-expanded',String(on));if(d)d.hidden=!on;
+}
+function foldAll(){
+  var shut=$('#foldAll').getAttribute('data-open')==='1',f=viewFolds();
+  Array.prototype.forEach.call(f.c,function(c){var id=c.getAttribute('data-f');if(shut)FOLD[id]=1;else delete FOLD[id];foldShow(c)});
+  if(f.a)amortFold(tab,!shut);
+  saveFold();foldBar();drawPlots();
+}
 function paramsOut(){$('#paramOut').innerHTML=paramHTML()}
 function refresh(){
   P=readP(getv);$('#resto').value=grp(P.otr);
@@ -983,7 +1071,7 @@ function refresh(){
   if(tab==='gen')$('#v-gen').innerHTML=genHTML();
   if(tab==='otr'||tab==='tit'){if(built!==Math.min(KMAX,P.plazo+36))subSkeleton(tab);patchSub(tab)}
   if(tab==='sims')renderSims();
-  drawPlots(true);roUI();
+  foldify($('#v-'+tab));foldSums();foldBar();drawPlots(true);roUI();
   schedulePersist();
 }
 function showTab(t,keep){
@@ -1120,7 +1208,7 @@ function renderSims(){
       '</div>'+acts+'</div>';
     rows+='<tr class="'+(act?'actrow':'')+'"><td>'+esc(sim.name)+'</td><td>'+compact(p.monto)+'</td><td>'+rateTxt(fromNA(p.tasa,'ea'))+'</td><td>'+p.plazo+'</td><td>'+fmt(p.X+p.seguro+p.gastos)+'</td><td>'+pctTxt(costEA(p,m.sim.gen,true))+'</td><td>'+(sg.real.open?'-':compact(sg.real.inter))+'</td><td class="'+(Math.abs(sg.real.total-minTot)<1&&list.length>1?'best':'')+'">'+(sg.real.open?'-':compact(sg.real.total))+'</td><td>'+finTxt(sg.real)+'</td></tr>';
   });
-  var cmp=list.length>1?'<section class="card"><h2>Comparar simulaciones</h2><div class="tw" style="max-height:none"><table class="cmpsim"><thead><tr><th>Simulación</th><th>Monto</th><th>Tasa E.A.</th><th>Cuotas</th><th>Cuota mensual</th><th>Costo real E.A.</th><th>Intereses</th><th>Total a pagar</th><th>Termina</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Intereses y total incluyen los pagos y abonos registrados y la proyección del resto. En verde, el menor total a pagar. El costo real incluye seguro y gastos.</p></section>'+cmpBars(list):'';
+  var cmp=list.length>1?'<section class="card"><h2>Comparar simulaciones</h2><div class="tw" tabindex="0" role="region" aria-label="Tabla" style="max-height:none"><table class="cmpsim"><thead><tr><th>Simulación</th><th>Monto</th><th>Tasa E.A.</th><th>Cuotas</th><th>Cuota mensual</th><th>Costo real E.A.</th><th>Intereses</th><th>Total a pagar</th><th>Termina</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Intereses y total incluyen los pagos y abonos registrados y la proyección del resto. En verde, el menor total a pagar. El costo real incluye seguro y gastos.</p></section>'+cmpBars(list):'';
   var tabs=FB.role?'<div class="seg" role="group" aria-label="Espacio">'+['principal','mio'].map(function(s){return '<button type="button" data-act="space" data-sp="'+s+'" aria-pressed="'+(s===FB.space)+'">'+SPACE[s]+'</button>'}).join('')+'</div>':'';
   var none=FB.space==='principal'&&S.sims.every(function(x){return x.demo});
   if(none)tabs+=ro()?'<div class="notice">El espacio Principal todavía está vacío.</div>':'<div class="notice"><b>El espacio Principal está vacío.</b> Es el que ven las personas que autorices. Trae tus simulaciones, o importa un respaldo en Ajustes.<div class="actions" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn small primary" data-act="bring">Traer mis simulaciones</button></div></div>';
@@ -1393,7 +1481,7 @@ function onLogout(){
   if(u)clearLocal(u.uid);
   S=freshState();GOAL={};ensureOne();loadSim(curSim());
   ['sims','gen','tit','otr'].forEach(function(v){$('#v-'+v).innerHTML=''});['#paramOut','#eqs','#pdfOpts','#title','#eyebrow','#xInfo','#aUser','#aUid','#cloudPill'].forEach(function(q){$(q).textContent=''});
-  P=readP(getv);M=model(P,R);$('#resto').value=grp(P.otr);updateNav();
+  P=readP(getv);M=model(P,R);$('#resto').value=grp(P.otr);updateNav();foldSums();
   closeSheet();closePdf();setCloud('connecting');cloudMsg('');gateMsg('');$('#aOut').textContent='Cerrar sesión';loginMode('in');gate('login');
 }
 function loadRole(){
@@ -1684,7 +1772,9 @@ document.addEventListener('click',function(e){
   else if(a==='fillGap'){gapsOf(s).forEach(function(q){R[s][q].paid=true});refresh()}
   else if(a==='goalMake'){goalMake(s,t.getAttribute('data-m'))}
   else if(a==='clearAll'){for(k=1;k<=KMAX;k++)R[s][k].paid=false;refresh()}
-  else if(a==='fold'){var fk=t.getAttribute('data-k');OPEN[fk]=!OPEN[fk];t.setAttribute('aria-expanded',OPEN[fk]?'true':'false');var fb=document.getElementById('fold-'+fk);if(fb)fb.hidden=!OPEN[fk]}
+  else if(a==='fold'){var fk=t.getAttribute('data-k');amortFold(fk,!OPEN[fk]);saveFold();foldBar()}
+  else if(a==='cfold'){var fc=t.parentNode,fi=fc.getAttribute('data-f');if(FOLD[fi]===1)delete FOLD[fi];else FOLD[fi]=1;saveFold();foldShow(fc);foldBar();drawPlots()}
+  else if(a==='foldAll'){foldAll()}
   else if(a==='tipo'){$('#tipo').value=t.getAttribute('data-v');refresh()}
   else if(a==='pdf'){openPdf()}
   else if(CLOUD[a]){CLOUD[a](t)}

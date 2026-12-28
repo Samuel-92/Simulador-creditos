@@ -1,0 +1,1529 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Simulador de crédito</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B7A63'/%3E%3Cpath d='M7 9l7 9 5-4 6 9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!-- Este archivo no contiene datos personales ni claves. La configuración de Firebase se pega dentro de la app y queda solo en el navegador. -->
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+</style>
+<style>
+/* Layout: navegación inferior en el celular y columna lateral en el computador; cada pestaña trae su propio color de cabecera (parámetros, general y cada subcrédito). */
+:root{
+  --bg:#F2F5F3; --surface:#FFFFFF; --ink:#13241F; --muted:#5B6F68; --line:#D9E2DE; --soft:#E7EFEB;
+  --accent:#0B7A63; --accent-ink:#FFFFFF; --pos:#0B7A63; --neg:#C2492F; --warn:#B7791F; --amber:#E8A317;
+  --h1:#0B7A63; --h2:#1B8FA8; --k:#0B7A63;
+  --font-display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --font-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1613; --surface:#16211D; --ink:#E7F0EC; --muted:#8FA59D; --line:#25332E; --soft:#1C2A25;
+    --accent:#3FC9A5; --accent-ink:#06231C; --pos:#3FC9A5; --neg:#F0806A; --warn:#E5B04A; --amber:#E5B04A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1613; --surface:#16211D; --ink:#E7F0EC; --muted:#8FA59D; --line:#25332E; --soft:#1C2A25;
+  --accent:#3FC9A5; --accent-ink:#06231C; --pos:#3FC9A5; --neg:#F0806A; --warn:#E5B04A; --amber:#E5B04A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 420px at 105% -8%,rgba(91,75,209,.10),transparent 60%),radial-gradient(760px 380px at -10% 0,rgba(11,122,99,.12),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+body[data-tab="sims"]{--h1:#3A4F5C;--h2:#1F6F78;--k:#2F6B78}
+body[data-tab="params"]{--h1:#0B7A63;--h2:#1B8FA8;--k:#0B7A63}
+body[data-tab="gen"]{--h1:#2563C9;--h2:#5B4BD1;--k:#2563C9}
+body[data-tab="otr"]{--h1:#5B4BD1;--h2:#B0407F;--k:#6A4FD6}
+body[data-tab="tit"]{--h1:#0B7A63;--h2:#2F7D4A;--k:#0B7A63}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) body[data-tab="gen"]{--k:#7FA6F5}
+  :root:not([data-theme="light"]) body[data-tab="otr"]{--k:#A99DFF}
+}
+:root[data-theme="dark"] body[data-tab="gen"]{--k:#7FA6F5}
+:root[data-theme="dark"] body[data-tab="otr"]{--k:#A99DFF}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100%}
+main{padding-block:18px 108px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0;width:100%;max-width:980px;margin-inline:auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(var(--ncols,5),1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+nav .brand{display:none}
+nav button{background:none;border:0;border-radius:12px;padding:8px 0;font-size:11px;letter-spacing:-.01em;font-weight:500;color:var(--muted);cursor:pointer;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:22px;height:22px;flex:none}
+nav button[hidden]{display:none}
+nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav button[aria-current="page"]{color:#fff;font-weight:600;background:linear-gradient(135deg,var(--h1),var(--h2));box-shadow:0 8px 18px -10px var(--h1)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.credcard:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+@media (min-width:900px){
+  .app{grid-template-columns:230px minmax(0,1fr)}
+  nav{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;align-self:start;display:flex;flex-direction:column;gap:4px;border-top:0;border-right:1px solid var(--line);padding:24px 14px}
+  nav .brand{display:block;font-family:var(--font-display);font-weight:700;font-size:22px;padding:0 10px 18px;letter-spacing:-.02em;background:linear-gradient(135deg,var(--h1),var(--h2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  nav .brand small{display:block;font:500 11px var(--font-mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:2px;-webkit-text-fill-color:var(--muted)}
+  nav button{flex-direction:row;gap:12px;text-align:left;font-size:15px;padding:11px 12px}
+  main{padding-block:32px 48px}
+}
+header.top{position:relative;overflow:hidden;padding:20px 20px 18px;border-radius:24px;color:#fff;background:linear-gradient(135deg,var(--h1),var(--h2));box-shadow:0 18px 36px -22px var(--h1);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header.top::before{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 68%);pointer-events:none}
+header.top::after{content:"";position:absolute;left:38%;bottom:-90px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);pointer-events:none}
+header.top>*{position:relative;z-index:1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.top{background-image:linear-gradient(rgba(0,0,0,.32),rgba(0,0,0,.32)),linear-gradient(135deg,var(--h1),var(--h2))}}
+:root[data-theme="dark"] header.top{background-image:linear-gradient(rgba(0,0,0,.32),rgba(0,0,0,.32)),linear-gradient(135deg,var(--h1),var(--h2))}
+.eyebrow{margin:0 0 2px;font:500 11px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+h1{font-size:30px;line-height:1.1;color:#fff}
+.top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font:500 11px var(--font-mono);padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;white-space:nowrap}
+.hbtn{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.hbtn:hover{background:rgba(255,255,255,.28)}
+.hbtn.on{background:#fff;color:#13241F;border-color:#fff}
+.stack{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.view[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0;box-shadow:0 1px 2px rgba(19,36,31,.05),0 14px 30px -20px rgba(19,36,31,.28)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .kpi{box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 14px 30px -20px rgba(0,0,0,.7)}}
+.card h2{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.card h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--k);flex:none}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.btn.small{padding:8px 12px;font-size:13px}
+.btn.primary{background:linear-gradient(135deg,var(--h1),var(--h2));border-color:transparent;color:#fff}
+.btn.danger{color:var(--neg)}
+.ghb{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;color:inherit;border-radius:10px}
+.ghb .grow{flex:1;min-width:0}
+.ghb h2{margin-bottom:0}
+.ghb .sumline{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.ghb .chv{flex:none;width:36px;height:36px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:22px;line-height:1;color:var(--muted)}
+.ghb:hover .chv{color:var(--k)}
+.ghb[aria-expanded="true"] .chv{transform:rotate(90deg);color:var(--k)}
+.foldbody{margin-top:14px}
+.foldbody[hidden]{display:none}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--h1),var(--h2));border-color:transparent;color:#fff}
+.eqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.eq{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--bg);min-width:0}
+.eq span{display:block;font-size:12px;color:var(--muted)}
+.eq b{display:block;font-family:var(--font-mono);font-weight:500;font-size:16px;margin-top:2px;font-variant-numeric:tabular-nums}
+.eq.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 10%,var(--surface))}
+.eq.on span{color:var(--k);font-weight:600}
+.subbox{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.subbox[hidden]{display:none}
+.subrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.gh2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.gh2 h2{margin-bottom:0}
+.simcard{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;background:var(--surface);min-width:0}
+.simcard.act{border-left-color:var(--k);background:linear-gradient(135deg,color-mix(in srgb,var(--k) 9%,var(--surface)),var(--surface) 70%)}
+.simhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.simname{flex:1 1 180px;min-width:0;border:1px solid transparent;background:transparent;border-radius:10px;padding:6px 8px;font:700 19px var(--font-display);color:var(--ink);letter-spacing:-.01em}
+.simname:hover{border-color:var(--line)}
+.simname:focus{border-color:var(--k);background:var(--bg);outline:none}
+.tag{font:600 11px var(--font-mono);padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.tag.on{background:var(--k);color:#fff}
+.tag.pin{color:var(--warn)}
+.simk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 12px;margin:12px 0}
+.simk span{display:block;font:500 10.5px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.simk b{display:block;font-family:var(--font-display);font-size:17px;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.simk small{display:block;font-size:11.5px;color:var(--muted)}
+.simact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.simact .confirm{font-size:13.5px;flex:1 1 220px}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(5,15,12,.55)}
+.sheet-card{position:relative;width:100%;max-width:460px;max-height:92%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet-card h2{font-size:20px;margin-bottom:4px}
+.sheet-card .sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.sheet-card form{display:flex;flex-direction:column;gap:12px}
+@media (min-width:600px){.sheet{align-items:center}.sheet-card{border-radius:24px;padding-bottom:20px}}
+td.best{color:var(--pos);font-weight:600}
+tr.actrow td{background:color-mix(in srgb,var(--k) 12%,var(--surface)) !important}
+.cmpsim td:first-child{text-align:left;white-space:normal;min-width:150px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;min-height:38px}
+.chip:hover{border-color:var(--k)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 12px 12px 17px;min-width:0;--kc:var(--k);box-shadow:0 1px 2px rgba(19,36,31,.05),0 14px 30px -20px rgba(19,36,31,.28)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--kc)}
+.kpis .kpi:nth-child(4n+2){--kc:#2a78d6} .kpis .kpi:nth-child(4n+3){--kc:#eda100} .kpis .kpi:nth-child(4n+4){--kc:#6250d6}
+@supports (background:color-mix(in srgb,red,blue)){.kpi{background:linear-gradient(135deg,color-mix(in srgb,var(--kc) 10%,var(--surface)),var(--surface) 70%)}}
+.kpi span{display:block;font:500 10.5px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;margin-top:6px;font-family:var(--font-display);font-size:21px;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi small{display:block;margin-top:5px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+.hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500;color:var(--muted);min-width:0}
+.f input,.f select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;color:var(--ink);font-size:16px;width:100%;min-width:0}
+.f input.money{font-family:var(--font-mono);text-align:right}
+.f input[readonly]{background:var(--soft);color:var(--muted)}
+.f small{font-weight:400;font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 16px}
+.credgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.credcard{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--cc);border-radius:18px;padding:14px 16px;cursor:pointer;min-width:0;text-align:left;width:100%;transition:border-color .15s}
+.credcard:hover{border-color:var(--cc)}
+.credcard h3{font-size:16px}
+.credcard .big{font-family:var(--font-display);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0 2px;overflow-wrap:anywhere}
+.credcard .s{display:block;font-size:12.5px;color:var(--muted)}
+.credcard.c-gen{--cc:#2563C9} .credcard.c-otr{--cc:#6A4FD6} .credcard.c-tit{--cc:#0B7A63}
+.notice{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:14px;background:var(--surface)}
+.notice.ok{border-style:solid;border-color:color-mix(in srgb,var(--pos) 45%,var(--line));background:color-mix(in srgb,var(--pos) 9%,var(--surface))}
+.notice.warn{border-style:solid;border-color:color-mix(in srgb,var(--amber) 55%,var(--line));background:color-mix(in srgb,var(--amber) 12%,var(--surface))}
+details.det{border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--surface)}
+details.det summary{cursor:pointer;padding:12px 0;font-size:14px;font-weight:600;color:var(--muted)}
+details.det[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+details.det ol,details.det ul{margin:0 0 12px;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:560px}
+table{border-collapse:collapse;width:100%;font-family:var(--font-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;z-index:2;background:var(--k);color:#fff;font-family:var(--font-body);font-weight:600;font-size:12px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) th{color:#06231C}}
+:root[data-theme="dark"] th{color:#06231C}
+th.s{background:var(--muted)}
+tbody tr:nth-child(even) td{background:var(--soft)}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:center}
+td:first-child{font-weight:600}
+.mt td:first-child,.mt th:first-child{text-align:left;font-weight:500;white-space:normal;min-width:190px}
+tr.paid td{background:color-mix(in srgb,var(--k) 12%,var(--surface)) !important}
+tr.hasab td{background:color-mix(in srgb,var(--amber) 20%,var(--surface)) !important}
+tr.closed td{color:var(--muted);background:var(--surface) !important}
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+/* filas cuota por cuota */
+.clist{display:flex;flex-direction:column}
+.crow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:11px 8px;border-top:1px solid var(--line);border-radius:12px}
+.crow:first-child{border-top:0}
+.crow[hidden]{display:none}
+.crow.done{background:linear-gradient(90deg,color-mix(in srgb,var(--k) 10%,transparent),transparent 70%)}
+.crow.hasab{box-shadow:inset 4px 0 0 var(--amber)}
+.crow.closed{opacity:.55}
+.crow .grow{min-width:0}
+.crow .t{display:block;font-weight:500;overflow-wrap:anywhere}
+.crow .t b{font-weight:600}
+.crow .s{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.crow .bd{display:block;font-style:normal;font:600 11.5px var(--font-mono);color:var(--warn)}
+.crow .bd:empty{display:none}
+.crow .s:empty{display:none}
+.amtc{text-align:right}
+.amt{display:block;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.amtc small{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+.go{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--k);background:none;color:var(--k);font-size:20px;line-height:1;cursor:pointer;flex:none}
+.go[aria-pressed="true"]{background:var(--k);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .go[aria-pressed="true"]{color:#06231C}}
+:root[data-theme="dark"] .go[aria-pressed="true"]{color:#06231C}
+.cin{grid-column:2 / -1;display:flex;gap:8px;flex-wrap:wrap}
+.cin label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);flex:1 1 130px;min-width:0}
+.rowin{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-family:var(--font-mono);font-size:14px;text-align:right;color:var(--ink);width:100%;min-width:0;min-height:40px}
+.rowin::placeholder{color:var(--muted);opacity:.8}
+/* comparación */
+.cmp{display:flex;flex-direction:column}
+.cmprow{padding:11px 0;border-top:1px solid var(--line)}
+.cmprow:first-child{border-top:0;padding-top:2px}
+.cmprow .cl{font-weight:600;font-size:13.5px;margin-bottom:6px;overflow-wrap:anywhere}
+.cmprow .cv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cmprow .cv span{display:flex;flex-direction:column;gap:2px;font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cmprow .cv span.pl{color:var(--muted)}
+.cmprow .cv em{font-style:normal;font:500 10px var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.cmprow .cv .pos,.cmprow .cv .neg{font-weight:600}
+/* gráficas */
+:root{--c1:#257de0;--c2:#f47230;--c3:#00b894}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c1:#338ced;--c2:#e76624;--c3:#00a888}}
+:root[data-theme="dark"]{--c1:#338ced;--c2:#e76624;--c3:#00a888}
+.plot{touch-action:pan-y;cursor:crosshair;min-height:220px;border-radius:8px}
+.plot:focus-visible{outline:2px solid var(--k);outline-offset:3px}
+.chart{display:block;user-select:none;-webkit-user-select:none}
+.chart text{fill:var(--muted);font-family:var(--font-body);font-size:12px;font-variant-numeric:tabular-nums}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ls{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+.chart .lr{fill:none;stroke:var(--k);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .wash{fill:var(--k);opacity:.1}
+.chart .lc{stroke:var(--amber);stroke-width:1.5;stroke-dasharray:3 3}
+.chart .cx{stroke:var(--ink);stroke-width:1;opacity:.5}
+.chart .dp,.chart .dr{stroke:var(--surface);stroke-width:2;fill:var(--muted)} .chart .dr{fill:var(--k)}
+.chart .c1{fill:var(--c1)} .chart .c2{fill:var(--c2)} .chart .c3{fill:var(--c3)}
+.yb.dim{opacity:.35}
+.ro{margin:0 0 8px;font-size:13px;line-height:1.45;color:var(--muted);min-height:2.9em;font-variant-numeric:tabular-nums}
+.ro b{color:var(--ink)}
+.lead{margin:0 0 10px;font-size:15px}
+.hb{display:flex;flex-direction:column;gap:14px}
+.hb .hn{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.hb .ht{display:block;margin:5px 0 4px}
+.hb .hbar{display:flex;gap:2px;height:18px}
+.hb .hbar i{display:block;min-width:1px} .hb .hbar i:last-child{border-radius:0 4px 4px 0}
+.hb .c1{background:var(--c1)} .hb .c2{background:var(--c2)} .hb .c3{background:var(--c3)}
+.hb .hv{display:block;font-size:13px;color:var(--muted)} .hb .hv b{color:var(--ink)}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.goal{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.goal span{display:block;font-size:13px;color:var(--muted)} .goal b{display:block;font-family:var(--font-display);font-size:21px;margin:2px 0;font-variant-numeric:tabular-nums}
+.goal small{display:block;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.notice.bad{border-style:solid;border-color:color-mix(in srgb,var(--neg) 55%,var(--line));background:color-mix(in srgb,var(--neg) 10%,var(--surface))}
+.crow.miss{background:color-mix(in srgb,var(--neg) 9%,transparent)} .crow.miss .bd{color:var(--neg)}
+tr.miss td{background:color-mix(in srgb,var(--neg) 14%,var(--surface)) !important}
+.cin small{font-size:11.5px}
+.ytab td:nth-child(2),.ytab th:nth-child(2){text-align:right}
+@media (max-width:600px){.kpis .kpi:last-child:nth-child(odd){grid-column:1 / -1}}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--k);vertical-align:middle;margin-right:6px}
+.legend i.q{width:11px;height:11px;border:0;border-radius:3px;vertical-align:-1px} .legend .c1{background:var(--c1)} .legend .c2{background:var(--c2)} .legend .c3{background:var(--c3)}
+.legend i.s{border-top:2px dashed var(--muted)} .legend i.c{border-top:2px dashed var(--amber)}
+@media (prefers-reduced-motion:no-preference){.credcard{transition:border-color .15s,transform .15s}.credcard:hover{transform:translateY(-1px)}}
+.hbtn.cloud.err{background:#fff;color:#B23A22;border-color:#fff}
+.csec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.csec h3{font-size:16px}
+.csec p{margin:0;font-size:13.5px;color:var(--muted)}
+.csec .btn{width:100%}
+.csec textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;color:var(--ink);font:13px var(--font-mono);width:100%;min-height:110px;resize:vertical}
+.csec pre{margin:0 0 10px;padding:10px;border-radius:10px;background:var(--soft);font:11.5px/1.5 var(--font-mono);overflow:auto;white-space:pre}
+.cmsg{margin:0;font-size:13.5px;color:var(--pos);overflow-wrap:anywhere}
+.cmsg.bad{color:var(--neg)}
+.cmsg:empty{display:none}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <nav id="nav" aria-label="Secciones">
+    <div class="brand">Mi crédito<small>Real contra plan</small></div>
+    <button data-act="tab" data-tab="sims"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Simulaciones</span></button>
+    <button data-act="tab" data-tab="params"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Parámetros</span></button>
+    <button data-act="tab" data-tab="gen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>General</span></button>
+    <button data-act="tab" data-tab="tit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1-2.4 3-3.5 5.5-3.5s4.5 1.1 5.5 3.5"/></svg><span>Titular</span></button>
+    <button data-act="tab" data-tab="otr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>Persona 2</span></button>
+  </nav>
+  <main>
+    <header class="top">
+      <div><p class="eyebrow" id="eyebrow"></p><h1 id="title"></h1></div>
+      <div class="top-r"><button id="cloudBtn" class="hbtn cloud" type="button" data-act="cloud">☁ Local</button><button id="pdfBtn" class="hbtn" type="button" data-act="pdf">⬇ PDF</button><button id="pinBtn" class="hbtn" type="button" aria-pressed="false">📌 Fijar</button></div>
+    </header>
+
+    <div class="stack">
+      <div class="view" id="v-sims" hidden></div>
+      <div class="view" id="v-params" hidden>
+        <div class="stack" style="margin-top:0">
+          <section class="card">
+            <h2>Condiciones del crédito</h2>
+            <div class="grid2">
+              <label class="f" style="grid-column:1 / -1">Nombre de la simulación<input id="simname" type="text" maxlength="60" autocomplete="off"></label>
+              <div class="f" style="grid-column:1 / -1"><span>Tipo de crédito</span>
+                <input type="hidden" id="tipo" value="sub">
+                <div class="chips" role="group" aria-label="Tipo de crédito" style="margin:2px 0 0"><button type="button" class="chip" data-act="tipo" data-v="simple" aria-pressed="false">Crédito general</button><button type="button" class="chip" data-act="tipo" data-v="sub" aria-pressed="true">Crédito general con subcréditos</button></div>
+                <small>Con subcréditos, el monto se reparte entre dos personas, cada una con su propio registro de pagos. Al cambiar de tipo se conservan los pagos ya registrados; revísalos, porque cambia la parte que cubre cada uno.</small></div>
+              <label class="f">Monto total (COP)<input id="monto" class="money" type="text" inputmode="numeric" value="20.000.000"></label>
+              <div id="subBox" class="subbox" style="grid-column:1 / -1">
+                <div class="subrow"><label class="f">Subcrédito 1<input id="nameT" type="text" maxlength="30" value="Titular" autocomplete="off"></label><label class="f">Monto (COP)<input id="titular" class="money" type="text" inputmode="numeric" value="12.000.000"></label></div>
+                <div class="subrow"><label class="f">Subcrédito 2<input id="nameS" type="text" maxlength="30" value="Persona 2" autocomplete="off"></label><label class="f">Monto (el resto)<input id="resto" class="money" type="text" readonly></label></div>
+              </div>
+              <label class="f">Tasa de interés (%)<input id="tasa" class="money" type="text" inputmode="decimal" value="18"></label>
+              <label class="f">Tipo de tasa
+                <select id="ttasa"><option value="na">Nominal anual (mes vencido)</option><option value="ea">Efectiva anual</option><option value="nm">Nominal mensual</option><option value="em">Efectiva mensual</option></select></label>
+              <div class="eqbox" style="grid-column:1 / -1"><div id="eqs" class="eqs" aria-live="polite"></div><p id="eqNote" class="hint"></p></div>
+              <label class="f">Plazo (cuotas, máx. 120)<input id="plazo" class="money" type="text" inputmode="numeric" value="48"></label>
+              <label class="f">Fecha de desembolso<input id="fdes" type="date" value="2027-01-05"></label>
+              <label class="f">Fecha de la primera cuota<input id="fprim" type="date" value="2027-02-05"><small>El día de este mes es el día de pago.</small></label>
+              <label class="f">Seguro mensual (COP)<input id="seguro" class="money" type="text" inputmode="numeric" value="18.000"></label>
+              <label class="f">Gastos por cuota (COP)<input id="gastos" class="money" type="text" inputmode="numeric" value="0"></label>
+              <label class="f">Cuota de capital + interés del banco<input id="cuotaX" class="money" type="text" inputmode="numeric" value="" placeholder="Automática"><small id="xInfo"></small></label>
+              <label class="f">Si abonas a capital
+                <select id="modo"><option value="plazo">Reducir el plazo (cuota fija)</option><option value="cuota">Reducir la cuota (plazo fijo)</option></select></label>
+              <label class="f">Cómo liquida el interés
+                <select id="base"><option value="dias">Días reales, año de 360</option><option value="30">Meses de 30 días</option><option value="365">Días reales, año de 365</option></select><small>Está en el plan de pagos o en el contrato. Si el interés sube y baja según los días del mes, es por días reales.</small></label>
+              <label class="f">Gastos en la primera cuota
+                <select id="gas1"><option value="normal">Iguales a los demás meses</option><option value="doble">Dobles</option></select></label>
+            </div>
+            <p class="hint">Los valores iniciales son un ejemplo: reemplázalos por los de tu crédito. La tasa se convierte a su nominal anual equivalente con pago mensual, y el interés se liquida como elijas en «Cómo liquida el interés». El seguro de la primera cuota se cobra según los días desde el desembolso. Si dejas vacía la cuota del banco, se calcula sola (la que cierra el crédito en la última cuota); también puedes escribir la que te dio el banco.</p>
+          </section>
+          <div id="paramOut" class="stack" style="margin-top:0"></div>
+          <details class="det">
+            <summary>Cómo usarlo</summary>
+            <ol>
+              <li>En <b>Simulaciones</b> creas escenarios con nombre, los duplicas y los comparas. El botón 📌 arriba fija el escenario que se abre primero.</li>
+              <li>Revisa los parámetros. Con los datos de tu banco, la pestaña General debe coincidir con su plan de pagos.</li>
+              <li>Elige si es un crédito general o con subcréditos y ponles nombre. En la pestaña de cada subcrédito (o en <b>Registro</b> si no hay subcréditos), marca cada cuota cuando la pagues con el botón ✓. Si pagaste un valor distinto al programado, escríbelo en «Pago real» (total, con seguro y gastos).</li>
+              <li>Escribe en «Abono a capital» los abonos extra, hechos o planeados.</li>
+              <li>La pestaña <b>General</b> suma los subcréditos y los compara con el plan del banco: saldo, intereses, plazo y total pagado.</li>
+              <li>Con el botón ☁ de arriba conectas Firebase para ver lo mismo en todos tus dispositivos, y descargas o importas un respaldo.</li>
+            </ol>
+            <p class="hint" style="margin-top:0">El seguro y los gastos son del crédito completo y se reparten cada mes entre los subcréditos según el saldo de cada uno. Si pagas menos que el interés más seguro y gastos, el interés que falta pasa a la cuota siguiente. Si no escribes «Pago real», una cuota marcada se toma por su valor programado.</p>
+          </details>
+        </div>
+      </div>
+      <div class="view" id="v-gen" hidden></div>
+      <div class="view" id="v-otr" hidden></div>
+      <div class="view" id="v-tit" hidden></div>
+    </div>
+  </main>
+</div>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-bg" data-act="closeSheet"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">Nueva simulación</h2>
+    <p class="sub">Cada simulación guarda sus propios parámetros, pagos y abonos.</p>
+    <form id="sheetForm">
+      <label class="f">Nombre<input id="nsName" type="text" maxlength="60" autocomplete="off"></label>
+      <label class="f">Tipo de crédito
+        <select id="nsTipo"><option value="sub">Crédito general con subcréditos</option><option value="simple">Crédito general (sin subcréditos)</option></select></label>
+      <label class="f">Partir de
+        <select id="nsBase"><option value="ejemplo">Un crédito de ejemplo</option><option value="copy">Una copia de la simulación actual, con sus pagos</option><option value="copynp">Una copia de la actual, sin pagos ni abonos</option></select></label>
+      <div class="actions"><button type="button" class="btn" data-act="closeSheet">Cancelar</button><button type="submit" class="btn primary">Crear simulación</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="pdfSheet" class="sheet" hidden>
+  <div class="sheet-bg" data-act="closePdf"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="pdfTitle">
+    <h2 id="pdfTitle">Descargar amortización en PDF</h2>
+    <p class="sub">Elige qué créditos incluir. Cada uno empieza en una página nueva, dentro de un solo archivo.</p>
+    <div id="pdfOpts" class="stack" style="margin-top:0;gap:10px"></div>
+    <p id="pdfMsg" class="hint" role="status"></p>
+    <div class="actions"><button type="button" class="btn" data-act="closePdf">Cancelar</button><button type="button" class="btn primary" id="pdfGo" data-act="pdfGo">Descargar PDF</button></div>
+  </div>
+</div>
+<div id="cloudSheet" class="sheet" hidden>
+  <div class="sheet-bg" data-act="closeCloud"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="cloudTitle">
+    <h2 id="cloudTitle">Nube y respaldo</h2>
+    <p class="sub" id="cloudStatus" role="status"></p>
+    <p id="cloudMsg" class="cmsg" role="alert"></p>
+    <button type="button" class="btn" id="cRetry" data-act="cloudRetry">Reintentar</button>
+
+    <div class="csec" id="cSession">
+      <h3>Tu sesión</h3>
+      <p>Los cambios se suben solos y aparecen en tus otros dispositivos con la misma cuenta.</p>
+      <button type="button" class="btn" data-act="cloudOut">Cerrar sesión</button>
+      <button type="button" class="btn danger" id="cWipe" data-act="cloudWipe">Cerrar sesión y borrar los datos de este dispositivo</button>
+    </div>
+
+    <form class="csec" id="cLogin">
+      <h3>Iniciar sesión</h3>
+      <p>Lo que tengas en este dispositivo se sumará a tu cuenta. Sin sesión, la app sigue funcionando solo aquí.</p>
+      <label class="f">Correo<input id="cEmail" type="email" autocomplete="username" inputmode="email" placeholder="correo@ejemplo.com"></label>
+      <label class="f">Contraseña<input id="cPass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></label>
+      <button type="submit" class="btn primary">Iniciar sesión</button>
+      <button type="button" class="btn" data-act="cloudNew">Crear cuenta</button>
+      <button type="button" class="btn" data-act="cloudReset">Olvidé mi contraseña</button>
+    </form>
+
+    <div class="csec" id="cConfig">
+      <h3>Conectar con Firebase</h3>
+      <p>Se hace una vez por dispositivo. La configuración queda en este navegador, no en el archivo de GitHub.</p>
+      <label class="f">Pega aquí tu firebaseConfig<textarea id="cCfg" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  appId: &quot;…&quot;&#10;};"></textarea></label>
+      <button type="button" class="btn primary" data-act="cloudSave">Guardar y conectar</button>
+      <details class="det">
+        <summary>Pasos en la consola de Firebase</summary>
+        <ol>
+          <li>Entra a console.firebase.google.com y crea un proyecto, o usa uno que ya tengas.</li>
+          <li>En Authentication, pestaña Sign-in method, activa <b>Correo electrónico/contraseña</b>.</li>
+          <li>En Authentication, Settings, Authorized domains, agrega tu dominio de GitHub Pages: <b>tu-usuario.github.io</b>.</li>
+          <li>Crea la base de datos en Firestore Database, en modo de producción.</li>
+          <li>En Firestore, pestaña Rules, publica estas reglas. <b>Si el proyecto ya lo usa otra app, no borres sus reglas:</b> agrega solo el bloque «match /usuarios…» dentro de las que ya existen.</li>
+        </ol>
+        <pre id="cRules">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /usuarios/{uid}/creditos/{id} {
+      allow read, write: if request.auth != null
+                         &amp;&amp; request.auth.uid == uid;
+    }
+  }
+}</pre>
+        <button type="button" class="btn small" data-act="cloudRules" style="margin-bottom:12px">Copiar reglas</button>
+        <ol start="6">
+          <li>En Configuración del proyecto, Tus apps, registra una app web y copia su firebaseConfig.</li>
+          <li>Después de crear tu cuenta aquí, vuelve a Authentication, Settings, User actions y desactiva la creación de cuentas para que nadie más se registre. Déjala activa si otra app del mismo proyecto la necesita.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="csec">
+      <h3>Respaldo</h3>
+      <p>El archivo contiene los datos de tu crédito: guárdalo en un lugar privado y no lo subas a GitHub.</p>
+      <button type="button" class="btn" data-act="cloudExport">Descargar respaldo</button>
+      <button type="button" class="btn" data-act="cloudImport">Importar respaldo</button>
+      <input id="cFile" type="file" accept=".json,application/json" hidden>
+    </div>
+
+    <div class="csec" id="cForget"><button type="button" class="btn danger" data-act="cloudForget">Quitar la configuración de Firebase de este dispositivo</button></div>
+    <div class="actions" style="margin-top:14px"><button type="button" class="btn" data-act="closeCloud">Cerrar</button></div>
+  </div>
+</div>
+<style>.pk{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;cursor:pointer}.pk input{width:20px;height:20px;accent-color:var(--k);flex:none}.pk small{display:block;color:var(--muted);font-size:12px}</style>
+<script>
+(function(){
+'use strict';
+/*ENGINE-START*/
+var MAXN=120, KMAX=156;
+var $=function(s){return document.querySelector(s)};
+var pad=function(n){return String(n).padStart(2,'0')};
+var group3=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
+var grp=function(v){var r=Math.round(v||0);return (r<0?'−':'')+group3(Math.abs(r))};
+var fmt=function(v){var r=Math.round(v||0);return (r<0?'−':'')+'$\u00a0'+group3(Math.abs(r))};
+var sgn=function(v){var r=Math.round(v);return r===0?'$\u00a00':(r>0?'+':'−')+'$\u00a0'+group3(Math.abs(r))};
+function compact(n){var a=Math.abs(n||0),s=n<0?'−':'';if(a>=1e6){var x=a/1e6;return s+'$\u00a0'+x.toFixed(x>=100?0:x>=10?1:2).replace('.',',')+'\u00a0M'}if(a>=1e3)return s+'$\u00a0'+Math.round(a/1e3)+'\u00a0mil';return s+'$\u00a0'+Math.round(a)}
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+/* Pesos: acepta 20.000.000, 20,000,000 y decimales al final (1.234,50 o 1,234.50). Un punto solo siempre separa miles. */
+var parseMoney=function(s){
+  s=String(s==null?'':s).replace(/[^\d,.-]/g,'');
+  var c=s.lastIndexOf(','),d=s.lastIndexOf('.'),nc=s.split(',').length-1,tail=s.length-1-Math.max(c,d),dec=-1;
+  if(c>d&&nc===1&&tail!==3)dec=c;
+  else if(d>c&&c>=0&&s.split('.').length===2&&tail!==3)dec=d;
+  var n=parseFloat(dec<0?s.replace(/[.,]/g,''):s.slice(0,dec).replace(/[.,]/g,'')+'.'+s.slice(dec+1));
+  return isFinite(n)?n:0;
+};
+var parseRate=function(s){var n=parseFloat(String(s==null?'':s).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+function utc(y,m,d){return new Date(Date.UTC(y,m,d))}
+function parseDate(s,fb){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?utc(+m[1],+m[2]-1,+m[3]):fb}
+function fmtD(d){return d?pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)+'/'+d.getUTCFullYear():'-'}
+function isoD(d){return d.toISOString().slice(0,10)}
+function dayDiff(a,b){return Math.round((b-a)/864e5)}
+function days30(a,b){return (b.getUTCFullYear()-a.getUTCFullYear())*360+(b.getUTCMonth()-a.getUTCMonth())*30+(Math.min(b.getUTCDate(),30)-Math.min(a.getUTCDate(),30))}
+function dateAt(first,k){
+  var t=utc(first.getUTCFullYear(),first.getUTCMonth()+k-1,1);
+  var last=utc(t.getUTCFullYear(),t.getUTCMonth()+1,0).getUTCDate();
+  return utc(t.getUTCFullYear(),t.getUTCMonth(),Math.min(first.getUTCDate(),last));
+}
+/* cuota de capital + interés que cierra el crédito exactamente en la última cuota */
+function solveX(P,saldo,carry,k0){
+  var N=P.plazo,dr=P.tasa/100/360;
+  var lo=0,hi=saldo*2+carry+1,m,it;
+  for(it=0;it<70;it++){
+    m=(lo+hi)/2;
+    var sl=saldo,cy=carry,k;
+    for(k=k0;k<N;k++){
+      var due=sl*dr*P.dd[k]+cy,ip=Math.min(due,m);
+      sl=Math.max(0,sl-(m-ip));cy=due-ip;
+    }
+    var need=sl*dr*P.dd[N]+cy+sl;
+    if(need>m)lo=m;else hi=m;
+  }
+  return (lo+hi)/2;
+}
+/* días entre dos fechas según cómo liquida el banco, en base 360 */
+function baseDays(P,a,b){return P.base==='30'?days30(a,b):P.base==='365'?dayDiff(a,b)*360/365:dayDiff(a,b)}
+/* fecha del abono, si cae dentro del periodo de la cuota y antes del día de pago; si no, cuenta el día de la cuota */
+function abDate(P,x,k){
+  if(!x||!x.fab)return null;
+  var d=parseDate(x.fab,null);
+  return d&&d>(k>1?P.dates[k-1]:P.desem)&&d<P.dates[k]?d:null;
+}
+/* Los dos subcréditos se calculan juntos: el seguro y los gastos son del crédito completo y se reparten cada mes según el saldo de cada uno. */
+function buildPair(P,inp,Xtot,shT){
+  var N=P.plazo,dr=P.tasa/100/360,keys=['tit','otr'],A={tit:P.tit,otr:P.otr},sh={tit:shT,otr:1-shT};
+  var st={},out={tit:[],otr:[]},lp={tit:0,otr:0},k;
+  keys.forEach(function(key){st[key]={saldo:A[key],carry:0,cf:0,ch:0,dev:false,X:Xtot*sh[key]};if(inp)for(var n=1;n<=KMAX;n++)if(inp[key][n].paid)lp[key]=n});
+  for(k=1;k<=KMAX;k++){
+    var dk=P.dates[k],days=P.dd[k];
+    var segK=P.seguro*(k===1?days30(P.desem,dk)/30:1),gasK=P.gastos*(k===1&&P.gas1==='doble'?2:1);
+    var live={},w={},wsum=0;
+    keys.forEach(function(key){var q=st[key];live[key]=q.saldo>0.005||q.carry>0.005||q.cf+q.ch>0.005;w[key]=Math.max(q.saldo,0);wsum+=w[key]});
+    if(wsum<0.005){wsum=0;keys.forEach(function(key){w[key]=live[key]?1:0;wsum+=w[key]})}
+    keys.forEach(function(key){
+      var q=st[key],saldo=q.saldo,carry=q.carry;
+      var r={k:k,date:dk,days:days,C:saldo,D:0,E:0,F:0,H:0,G:0,I:0,K:saldo,paid:false,live:live[key],missed:false,fab:null};
+      if(live[key]){
+        var frac=wsum>0?w[key]/wsum:0,F=segK*frac+q.cf,H=gasK*frac+q.ch,X=q.X;q.cf=q.ch=0;
+        var x=inp?inp[key][k]:null,ab0=x?Math.max(0,parseMoney(x.abono)):0,fa=ab0>0?abDate(P,x,k):null,ab=0,sl=saldo,extra=0,ip,cap;
+        /* abono con fecha: baja el saldo desde ese día, así que el resto del mes genera menos interés */
+        if(fa){ab=Math.min(ab0,saldo);extra=ab*dr*Math.max(0,days-Math.max(0,baseDays(P,fa,dk)));sl=saldo-ab;q.dev=true}
+        var due=sl*dr*days+carry+extra;
+        if(x&&!x.paid&&k<lp[key]){
+          /* sin marcar pero con cuotas posteriores pagadas: no se pagó; interés, seguro y gastos pasan a la siguiente */
+          ip=0;cap=0;q.cf=F;q.ch=H;F=0;H=0;q.dev=true;r.missed=true;
+        }else if(x&&x.paid&&String(x.pago).trim()!==''){
+          var cash=Math.max(parseMoney(x.pago)-F-H,0);
+          ip=Math.min(due,cash);cap=Math.min(cash-ip,sl);
+          if(Math.abs(cash-X)>1)q.dev=true;
+        }else{
+          var Xk=X;
+          if(P.modo==='cuota'&&q.dev)Xk=k<N?(q.xk=solveX(P,sl,carry+extra,k)):Math.max(X,k===N&&q.xk||0);
+          ip=Math.min(due,Xk);cap=Math.min(Xk-ip,sl);
+        }
+        if(!fa){ab=Math.min(ab0,sl-cap);if(ab>0.005)q.dev=true}
+        var rest=saldo-cap-ab;if(rest<1){cap+=rest;rest=0}
+        r.fab=fa;
+        r.D=ip;r.E=cap;r.F=F;r.H=H;r.I=ab;r.G=ip+cap+F+H;r.K=rest;r.paid=!!(x&&x.paid);
+        q.carry=due-ip;q.saldo=rest;
+        if(q.saldo<0.005&&q.carry<0.005)q.carry=0;
+      }
+      out[key].push(r);
+    });
+  }
+  return out;
+}
+function comb(a,b){
+  return a.map(function(t,i){var s=b[i],live=t.live||s.live;
+    var st=!live?'Cerrada':(t.missed||s.missed)&&!(t.paid&&t.live)&&!(s.paid&&s.live)?'Sin pagar':((t.paid||!t.live)&&(s.paid||!s.live))?'Pagada':((t.paid&&t.live)||(s.paid&&s.live))?'Parcial':'Pendiente';
+    return {k:t.k,date:t.date,C:t.C+s.C,D:t.D+s.D,E:t.E+s.E,F:t.F+s.F,H:t.H+s.H,G:t.G+s.G,I:t.I+s.I,K:t.K+s.K,live:live,st:st};
+  });
+}
+function sumK(rows,key,upTo){var s=0;for(var j=0;j<rows.length&&j<upTo;j++)s+=rows[j][key];return s}
+function lastLive(rows){var l=0;rows.forEach(function(r){if(r.live)l=r.k});return l}
+function stats(P,rows,A,nc){
+  var all=rows.length,last=lastLive(rows),ab=sumK(rows,'I',all);
+  return {inter:sumK(rows,'D',all),seg:sumK(rows,'F',all),gas:sumK(rows,'H',all),ab:ab,total:sumK(rows,'G',all)+ab,meses:last,open:rows[all-1].K>1,fin:last&&!(rows[all-1].K>1)?P.dates[last]:null,
+    cutSaldo:nc>0?rows[nc-1].K:A,cutInter:sumK(rows,'D',nc),cutAb:sumK(rows,'I',nc),cutPag:sumK(rows,'G',nc)+sumK(rows,'I',nc),
+    ok:Math.abs(A-(sumK(rows,'E',all)+ab))<1};
+}
+/* Tasa efectiva anual que de verdad cuesta el crédito: la que iguala el desembolso con lo que se paga.
+   Meses de 30 días, para que sea comparable con la efectiva anual que anuncian los bancos. */
+function costEA(P,rows,fees){
+  if(!(P.monto>0)||rows[rows.length-1].K>1)return null;
+  var t0=days30(P.desem,P.dates[1])/30,lo=0,hi=1,i,m,s;
+  for(i=0;i<60;i++){
+    m=(lo+hi)/2;s=0;
+    rows.forEach(function(r){if(r.live)s+=(r.D+r.E+r.I+(fees?r.F+r.H:0))/Math.pow(1+m,t0+r.k-1)});
+    if(s>P.monto)lo=m;else hi=m;
+  }
+  return 100*(Math.pow(1+lo,12)-1);
+}
+/* Tipos de tasa. Todo se lleva a la nominal anual mes vencido, que es la que usa el motor.
+   na: nominal anual · ea: efectiva anual · nm: nominal mensual · em: efectiva mensual.
+   Con capitalización mensual, nm y em son la misma tasa periódica: na = 12 × mensual; ea = (1 + mensual)^12 − 1. */
+var TT={na:{n:'nominal anual',a:'N.A.'},ea:{n:'efectiva anual',a:'E.A.'},nm:{n:'nominal mensual',a:'N.M.'},em:{n:'efectiva mensual',a:'E.M.'}};
+function toNA(v,tt){return tt==='ea'?1200*(Math.pow(1+v/100,1/12)-1):(tt==='nm'||tt==='em')?v*12:v}
+function fromNA(na,tt){return tt==='ea'?100*(Math.pow(1+na/1200,12)-1):(tt==='nm'||tt==='em')?na/12:na}
+function rateTxt(v,d){return v.toFixed(d==null?2:d).replace('.',',')+'%'}
+function rateIn(P){return String(+P.tin.toFixed(4)).replace('.',',')+'%'}
+function readP(g){
+  var simple=g('tipo')==='simple';
+  var monto=Math.max(parseMoney(g('monto')),0),tit=simple?monto:Math.min(Math.max(parseMoney(g('titular')),0),monto);
+  var plazo=Math.max(2,Math.min(MAXN,Math.round(parseMoney(g('plazo')))||2));
+  var desem=parseDate(g('fdes'),utc(2027,0,5)),first=parseDate(g('fprim'),utc(2027,1,5));
+  if(first<=desem)first=utc(desem.getUTCFullYear(),desem.getUTCMonth()+1,desem.getUTCDate());
+  var tt=TT[g('ttasa')]?g('ttasa'):'na',tin=Math.max(parseRate(g('tasa')),0);
+  var P={simple:simple,nameT:(String(g('nameT')||'').trim()||'Titular'),nameS:(String(g('nameS')||'').trim()||'Persona 2'),monto:monto,tit:tit,otr:monto-tit,tin:tin,ttasa:tt,tasa:toNA(tin,tt),plazo:plazo,desem:desem,first:first,
+    seguro:Math.max(parseMoney(g('seguro')),0),gastos:Math.max(parseMoney(g('gastos')),0),Xin:Math.max(parseMoney(g('cuotaX')),0),modo:g('modo')==='cuota'?'cuota':'plazo'};
+  P.base=g('base')==='30'?'30':g('base')==='365'?'365':'dias';P.gas1=g('gas1')==='normal'?'normal':'doble';
+  P.dates=[null];P.dd=[0];for(var k=1;k<=KMAX;k++){P.dates.push(dateAt(first,k));P.dd.push(P.base==='30'&&k>1?30:baseDays(P,k>1?P.dates[k-1]:desem,P.dates[k]))}
+  P.Xauto=solveX(P,monto,0,1);
+  P.X=P.Xin>0?P.Xin:P.Xauto;
+  return P;
+}
+function model(P,R){
+  var shT=P.monto>0?P.tit/P.monto:0,shS=1-shT,M={};
+  M.share={tit:shT,otr:shS,gen:1};M.monto={tit:P.tit,otr:P.otr,gen:P.monto};
+  M.sim=buildPair(P,null,P.X,shT);
+  M.real=buildPair(P,R,P.X,shT);
+  M.sim.gen=comb(M.sim.tit,M.sim.otr);M.real.gen=comb(M.real.tit,M.real.otr);
+  var lp=function(arr){var l=0;for(var n=1;n<arr.length;n++)if(arr[n].paid)l=n;return l};
+  M.nc={tit:lp(R.tit),otr:lp(R.otr)};M.nc.gen=Math.max(M.nc.tit,M.nc.otr);
+  M.s={};['gen','tit','otr'].forEach(function(k){M.s[k]={sim:stats(P,M.sim[k],M.monto[k],M.nc[k]),real:stats(P,M.real[k],M.monto[k],M.nc[k])}});
+  return M;
+}
+/* El plan de pagos del banco (opcional) viaja con cada simulación importada, no en este archivo. */
+function samePlan(P,q){
+  return P.monto===parseMoney(q.monto)&&Math.abs(P.tasa-parseRate(q.tasa))<1e-6&&P.plazo===parseMoney(q.plazo)&&isoD(P.desem)===q.fdes&&isoD(P.first)===q.fprim&&P.seguro===parseMoney(q.seguro)&&P.gastos===parseMoney(q.gastos)&&Math.round(P.X)===parseMoney(q.cuotaX)&&P.base===(q.base||'dias')&&P.gas1===(q.gas1||'doble');
+}
+function bankCheck(P,M,plan){
+  if(!plan||!samePlan(P,plan.p))return null;
+  var mx=0;
+  for(var i=0;i<plan.rows.length;i++){var g=M.sim.gen[i],b=plan.rows[i].split(';').map(Number);
+    mx=Math.max(mx,Math.abs(g.E-b[0]),Math.abs(g.D-b[1]),Math.abs(g.F-b[2]),Math.abs(g.H-b[3]),Math.abs(g.G-b[4]),Math.abs(g.K-b[5]));}
+  return mx;
+}
+/*ENGINE-END*/
+
+var P=null,M=null,tab='params',built=0,OPEN={gen:false,tit:false,otr:false};
+function blankR(){var a=[null];for(var i=1;i<=KMAX;i++)a.push({paid:false,pago:'',abono:'',fab:''});return a}
+var R={tit:blankR(),otr:blankR()};
+var IDS=['tipo','nameT','nameS','monto','titular','tasa','ttasa','plazo','fdes','fprim','seguro','gastos','cuotaX','modo','base','gas1'];
+var getv=function(id){var e=$('#'+id);return e?e.value:''};
+function lab(k){return k==='gen'?((P&&P.simple)?'Crédito':'Crédito general'):k==='tit'?(P?P.nameT:'Titular'):(P?P.nameS:'Persona 2')}
+function titleFor(t){
+  if(t==='sims')return 'Simulaciones';
+  if(t==='params')return 'Parámetros del crédito';
+  if(t==='gen')return (P&&P.simple)?'Resumen del crédito':'Crédito general';
+  if(P&&P.simple)return 'Pagos y abonos';
+  return 'Subcrédito '+lab(t);
+}
+function applyTipoUI(){
+  var simple=getv('tipo')==='simple';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-act="tipo"]'),function(b){b.setAttribute('aria-pressed',String((b.getAttribute('data-v')==='simple')===simple))});
+  $('#subBox').hidden=simple;
+}
+function updateNav(){
+  var nav=$('#nav'),simple=P.simple;
+  nav.querySelector('button[data-tab="tit"] span').textContent=simple?'Registro':P.nameT;
+  var bs=nav.querySelector('button[data-tab="otr"]');
+  bs.querySelector('span').textContent=P.nameS;bs.hidden=simple;
+  nav.style.setProperty('--ncols',simple?4:5);
+}
+
+function kpi(l,v,s){return '<div class="kpi"><span>'+l+'</span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'}
+function dcls(a,b){return Math.round(b-a)>0?'neg':Math.round(b-a)<0?'pos':''}
+function pct(v){return (v*100).toFixed(1).replace('.',',')+'%'}
+
+function finTxt(s){return s.open?'No termina':fmtD(s.fin)}
+function pctTxt(v){return v==null?'-':rateTxt(v)}
+function gapsOf(s){return M.real[s].filter(function(r){return r.missed}).map(function(r){return r.k})}
+function openNotice(){
+  if(!M.s.gen.sim.open){
+    var rs=M.s.gen.real;if(rs.open)return '<div class="notice warn"><b>Con los pagos registrados el crédito no termina.</b> Después de '+KMAX+' cuotas todavía habría saldo.</div>';
+    var ex=M.s.gen.sim.meses-P.plazo;return ex>1?'<div class="notice warn"><b>La cuota es baja para el plazo.</b> Con '+fmt(P.X)+' de capital e interés, el plan termina en la cuota '+M.s.gen.sim.meses+' y no en la '+P.plazo+'. Para cumplir el plazo se necesitan '+fmt(P.Xauto)+'.</div>':'';
+  }
+  var im=P.monto*P.tasa/1200;
+  return '<div class="notice bad" role="alert"><b>Con esta cuota el crédito nunca se paga.</b> '+(P.X<=im?'Pagas '+fmt(P.X)+' de capital e interés, y solo el interés de un mes es de unos '+fmt(im)+'.':'Después de '+KMAX+' cuotas todavía habría saldo.')+' Para terminar en '+P.plazo+' cuotas se necesitan '+fmt(P.Xauto)+'. Cámbiala en Parámetros o deja la cuota vacía.</div>';
+}
+function gapNotice(s){
+  var g=gapsOf(s);if(!g.length)return '';
+  return '<div class="notice warn"><b>'+(g.length===1?'La cuota '+g[0]+' está sin marcar':'Las cuotas '+g.slice(0,-1).join(', ')+' y '+g[g.length-1]+' están sin marcar')+(P.simple?'':' en '+esc(lab(s)))+'.</b> Como hay cuotas posteriores pagadas, se cuentan como no pagadas: su interés, seguro y gastos pasan a la siguiente cuota. No incluye intereses de mora.<div class="actions" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn small" data-act="fillGap" data-s="'+s+'">Sí las pagué, marcarlas</button></div></div>';
+}
+/* ---------- vistas ---------- */
+function paramHTML(){
+  var s=M.s.gen.sim,plan=(curSim()||{}).plan||null,chk=bankCheck(P,M,plan),out='';
+  out+='<div class="kpis">'+
+    kpi('Cuota mensual total',fmt(P.X+P.seguro+P.gastos),'capital + interés '+compact(P.X)+' · seguro '+fmt(P.seguro)+' · gastos '+fmt(P.gastos))+
+    kpi('Intereses totales',s.open?'Sin final':compact(s.inter),'plan de '+P.plazo+' cuotas')+
+    kpi('Seguros y gastos',s.open?'Sin final':compact(s.seg+s.gas),s.open?'':'seguros '+compact(s.seg)+' · gastos '+fmt(s.gas))+
+    kpi('Total a pagar',s.open?'Sin final':compact(s.total),s.open?'':'última cuota '+fmtD(s.fin))+
+    kpi('Costo real del crédito',s.open?'Sin final':pctTxt(costEA(P,M.sim.gen,true))+' E.A.',s.open?'':'con seguro y gastos · solo con interés '+pctTxt(costEA(P,M.sim.gen,false)))+
+    '</div>'+openNotice();
+  if(chk!==null)out+='<div class="notice ok"><b>Coincide con el plan del banco.</b> Diferencia máxima de '+(chk<0.5?'$ 0':fmt(chk))+' en las '+plan.rows.length+' cuotas (capital, interés, seguro, gastos y saldo).</div>';
+  else if(plan)out+='<div class="notice warn"><b>Parámetros distintos al plan del banco.</b> El simulador recalcula con los datos de arriba. Con tasa '+esc(plan.p.tasa)+'% nominal anual, '+plan.rows.length+' cuotas y primera cuota el '+fmtD(parseDate(plan.p.fprim,null))+' debe coincidir con su plan.</div>';
+  if(!P.simple){
+    var cc=function(key,cls){return '<button type="button" class="credcard '+cls+'" data-act="tab" data-tab="'+key+'"><h3>'+esc(lab(key))+'</h3><div class="big">'+fmt((P.X+P.seguro+P.gastos)*M.share[key])+'</div><span class="s">'+(key==='gen'?'cuota mensual':'subcrédito · cuota mensual')+' · '+fmt(M.monto[key])+(key==='gen'?'':' · '+pct(M.share[key])+' del total')+'</span></button>'};
+    out+='<section class="card"><h2>Crédito general y subcréditos</h2><div class="credgrid">'+cc('gen','c-gen')+cc('tit','c-tit')+cc('otr','c-otr')+'</div><p class="hint">El crédito general es la suma exacta de los dos subcréditos. Toca una tarjeta para abrirla.</p></section>';
+  }
+  $('#eqs').innerHTML=['na','ea','nm','em'].map(function(k){return '<div class="eq'+(k===P.ttasa?' on':'')+'"><span>'+TT[k].n.charAt(0).toUpperCase()+TT[k].n.slice(1)+'</span><b>'+(k===P.ttasa?rateIn(P):rateTxt(fromNA(P.tasa,k),k==='na'||k==='ea'?2:4).replace(/(,\d\d)0+%$/,'$1%'))+'</b></div>'}).join('');
+  $('#eqNote').textContent='Son la misma tasa expresada de cuatro formas. Como el crédito se paga cada mes, la nominal mensual y la efectiva mensual coinciden; la diferencia aparece al pasarla al año.';
+  $('#xInfo').textContent='Cálculo automático: '+fmt(P.Xauto)+(P.Xin>0?'':' (en uso)');
+  return out;
+}
+/* up: 1 si aumentar es bueno, 0 si no es bueno ni malo; sin valor, aumentar cuesta más */
+function cmpRow(label,a,b,t,up){
+  var f=function(v){return v==null?'-':t==='m'?fmt(v):t==='d'?fmtD(v):v+' cuotas'};
+  var diff='-',v=0;
+  if(a!=null&&b!=null){
+    if(t==='m'){v=Math.round(b-a);diff=sgn(b-a)}
+    else if(t==='n'){v=b-a;diff=v===0?'0':(v>0?'+':'\u2212')+Math.abs(v)+' cuotas'}
+    else{v=dayDiff(a,b);diff=v===0?'0 días':(v>0?'+':'\u2212')+Math.abs(v)+' días'}
+  }
+  if(up===0)v=0;else if(up)v=-v;
+  return '<div class="cmprow"><div class="cl">'+label+'</div><div class="cv"><span class="pl"><em>Plan</em>'+f(a)+'</span><span><em>Real</em>'+f(b)+'</span><span class="'+(v>0?'neg':v<0?'pos':'')+'"><em>Diferencia</em>'+diff+'</span></div></div>';
+}
+function cmpTable(k){
+  var nc=M.nc[k],a=M.s[k].sim,b=M.s[k].real,pre=nc>0?'a la cuota '+nc:'a la fecha';
+  var h='<div class="cmp">',z=function(s,v){return s.open?null:v};
+  h+=cmpRow('Saldo de capital '+pre,a.cutSaldo,b.cutSaldo,'m');
+  h+=cmpRow('Intereses pagados '+pre,a.cutInter,b.cutInter,'m');
+  h+=cmpRow('Abonos a capital '+pre,a.cutAb,b.cutAb,'m',1);
+  h+=cmpRow('Total pagado '+pre,a.cutPag,b.cutPag,'m',0);
+  h+=cmpRow('Intereses totales (con proyección)',z(a,a.inter),z(b,b.inter),'m');
+  h+=cmpRow('Seguros y gastos totales',z(a,a.seg+a.gas),z(b,b.seg+b.gas),'m');
+  h+=cmpRow('Total a pagar (con proyección)',z(a,a.total),z(b,b.total),'m');
+  h+=cmpRow('Plazo efectivo',z(a,a.meses),z(b,b.meses),'n');
+  h+=cmpRow('Fecha de la última cuota',a.fin,b.fin,'d');
+  return h+'</div>';
+}
+/* ---------- gráficas ----------
+   Se dibujan al ancho real del contenedor para que la letra mida lo mismo en celular y computador. */
+function nice(max){
+  if(!(max>0))return {top:1,ticks:[0,1]};
+  var raw=max/4,p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),m=raw/p,st=(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p,t=[],v=0;
+  while(v<max-st*1e-9){t.push(v);v+=st}t.push(v);
+  return {top:v,ticks:t};
+}
+function axM(v){return v===0?'0':v>=1e6?String(+(v/1e6).toFixed(2)).replace('.',',')+' M':v>=1e3?String(+(v/1e3).toFixed(1)).replace('.',',')+' mil':String(Math.round(v))}
+function lineData(c,k){
+  var a=M.sim[k],b=M.real[k],cum=function(rows){var s=0;return [0].concat(rows.map(function(r){return s+=r.D}))},bal=function(rows){return [M.monto[k]].concat(rows.map(function(r){return Math.max(r.K,0)}))};
+  var f=c==='saldo'?bal:cum,na=lastLive(a),nb=lastLive(b);
+  return {plan:f(a).slice(0,na+1),real:f(b).slice(0,nb+1),N:Math.max(na,nb,2)};
+}
+function yearData(k){
+  var by={},ys=[];
+  M.real[k].forEach(function(r){if(!r.live)return;var y=r.date.getUTCFullYear();if(!by[y]){by[y]={y:y,c:0,i:0,s:0};ys.push(by[y])}by[y].c+=r.E+r.I;by[y].i+=r.D;by[y].s+=r.F+r.H});
+  return ys;
+}
+function plotHTML(c,k,label){return '<p class="ro" id="ro-'+c+'-'+k+'" aria-live="polite"></p><div class="plot" data-c="'+c+'" data-k="'+k+'" tabindex="0" role="img" aria-label="'+esc(label)+'"></div>'}
+var L3='<div class="legend"><span><i class="q c1"></i>Capital y abonos</span><span><i class="q c2"></i>Interés</span><span><i class="q c3"></i>Seguro y gastos</span></div>';
+function lineLegend(k){return '<div class="legend"><span><i class="s"></i>Plan</span><span><i></i>Real y proyección</span>'+(M.nc[k]>0?'<span><i class="c"></i>Última cuota pagada ('+M.nc[k]+')</span>':'')+'</div>'}
+function chartsHTML(k){
+  var a=M.s[k].sim,b=M.s[k].real;
+  if(b.open)return '';
+  var h='<section class="card"><h2>Saldo de capital</h2>'+plotHTML('saldo',k,'Saldo de capital por cuota, plan y real')+lineLegend(k)+'</section>';
+  var sv=a.open?0:a.inter-b.inter,dn=a.meses-b.meses;
+  h+='<section class="card"><h2>Ahorro por abonos</h2>';
+  if(b.ab>0){
+    h+='<p class="lead">'+(sv>=0?'Pagas <b class="pos">'+fmt(sv)+'</b> menos de intereses':'Pagas <b class="neg">'+fmt(-sv)+'</b> más de intereses')+(dn>0?' y terminas <b>'+dn+' '+(dn===1?'cuota':'cuotas')+' antes</b>.':dn<0?' y terminas '+(-dn)+' cuotas después.':' con el mismo plazo.')+'</p>'+plotHTML('inter',k,'Interés acumulado por cuota, plan y real')+lineLegend(k)+'<p class="note">Interés acumulado. La distancia entre las dos líneas es la diferencia frente al plan, contando abonos y pagos distintos al programado.</p>';
+  }else h+='<p class="hint" style="margin-top:0">Cuando registres un abono a capital, aquí verás cuánto interés te ahorra y cuántas cuotas te quita.</p>';
+  h+='</section>';
+  var ys=yearData(k);
+  h+='<section class="card"><h2>Qué pagas cada año</h2>'+plotHTML('anual',k,'Capital, interés y seguro pagados por año')+L3+
+    '<details class="det" style="margin-top:12px"><summary>Ver en tabla</summary><div class="tw" style="margin-bottom:12px"><table class="ytab"><thead><tr><th>Año</th><th>Capital y abonos</th><th>Interés</th><th>Seguro y gastos</th><th>Total</th></tr></thead><tbody>'+
+    ys.map(function(y){return '<tr><td>'+y.y+'</td><td>'+grp(y.c)+'</td><td>'+grp(y.i)+'</td><td>'+grp(y.s)+'</td><td>'+grp(y.c+y.i+y.s)+'</td></tr>'}).join('')+'</tbody></table></div></details></section>';
+  return h;
+}
+function drawPlot(el){
+  var W=Math.floor(el.clientWidth);if(!W)return;
+  var c=el.getAttribute('data-c'),k=el.getAttribute('data-k'),H=W<480?220:260,T=10,B=26,Rm=10,L=52,w=W-L-Rm,h=H-T-B,s='',f1=function(n){return n.toFixed(1)};
+  var grid=function(nt,Y){nt.ticks.forEach(function(v){s+='<line class="gl" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+f1(Y(v))+'" y2="'+f1(Y(v))+'"/><text x="'+(L-7)+'" y="'+f1(Y(v)+4)+'" text-anchor="end">'+axM(v)+'</text>'})};
+  if(c==='anual'){
+    var ys=yearData(k),nt=nice(Math.max.apply(null,ys.map(function(y){return y.c+y.i+y.s}))),Y=function(v){return T+h*(1-v/nt.top)},bw=w/ys.length,cw=Math.min(24,bw*.66),ev=bw>=34?1:Math.ceil(34/bw);
+    grid(nt,Y);
+    ys.forEach(function(y,i){
+      var x=L+bw*i+(bw-cw)/2,base=0,parts=[['c1',y.c],['c2',y.i],['c3',y.s]].filter(function(q){return q[1]/nt.top*h>=.5});
+      s+='<g class="yb" data-i="'+i+'">';
+      parts.forEach(function(q,j){
+        var top=j===parts.length-1,y1=Y(base),y0=Y(base+q[1])+(top?0:2),hh=Math.max(y1-y0,.8),r=top?Math.min(4,hh):0;
+        s+='<path class="'+q[0]+'" d="M'+f1(x)+','+f1(y1)+'V'+f1(y1-hh+r)+(r?'Q'+f1(x)+','+f1(y1-hh)+' '+f1(x+r)+','+f1(y1-hh):'')+'H'+f1(x+cw-r)+(r?'Q'+f1(x+cw)+','+f1(y1-hh)+' '+f1(x+cw)+','+f1(y1-hh+r):'')+'V'+f1(y1)+'Z"/>';
+        base+=q[1];
+      });
+      s+='</g>';
+      if(i%ev===0)s+='<text x="'+f1(L+bw*(i+.5))+'" y="'+(H-7)+'" text-anchor="middle">'+y.y+'</text>';
+    });
+    el._p={n:ys.length,at:function(px){return Math.max(0,Math.min(ys.length-1,Math.floor((px-L)/bw)))},
+      show:function(i){Array.prototype.forEach.call(el.querySelectorAll('.yb'),function(g,j){g.classList.toggle('dim',i!=null&&j!==i)})},
+      txt:function(i){var y=ys[i];return '<b>'+y.y+'</b> · total '+fmt(y.c+y.i+y.s)+'<br>Capital '+fmt(y.c)+' · interés '+fmt(y.i)+' · seguro y gastos '+fmt(y.s)},hint:'Toca un año para ver sus valores.'};
+  }else{
+    var d=lineData(c,k),nt2=nice(Math.max(Math.max.apply(null,d.plan),Math.max.apply(null,d.real))),X=function(n){return L+w*n/d.N},Y2=function(v){return T+h*(1-v/nt2.top)};
+    grid(nt2,Y2);
+    var st=[1,2,3,6,12,24,36,48].filter(function(q){return d.N/q*40<=w})[0]||48;
+    for(var n=0;n<=d.N;n+=st)s+='<text x="'+f1(X(n))+'" y="'+(H-7)+'" text-anchor="'+(n===0?'start':X(n)>W-Rm-10?'end':'middle')+'">'+(n===0?'cuota 0':n)+'</text>';
+    var path=function(v){return v.map(function(q,i){return (i?'L':'M')+f1(X(i))+','+f1(Y2(q))}).join('')};
+    if(c==='saldo')s+='<path class="wash" d="'+path(d.real)+'L'+f1(X(d.real.length-1))+','+f1(Y2(0))+'L'+L+','+f1(Y2(0))+'Z"/>';
+    if(M.nc[k]>0)s+='<line class="lc" x1="'+f1(X(M.nc[k]))+'" x2="'+f1(X(M.nc[k]))+'" y1="'+T+'" y2="'+(T+h)+'"/>';
+    s+='<path class="ls" d="'+path(d.plan)+'"/><path class="lr" d="'+path(d.real)+'"/>'+
+      '<g class="cur" visibility="hidden"><line class="cx" y1="'+T+'" y2="'+(T+h)+'"/><circle class="dp" r="4.5"/><circle class="dr" r="4.5"/></g>';
+    el._p={n:d.N+1,at:function(px){return Math.max(0,Math.min(d.N,Math.round((px-L)/w*d.N)))},
+      show:function(i){var g=el.querySelector('.cur');if(i==null){g.setAttribute('visibility','hidden');return}
+        g.setAttribute('visibility','visible');var ln=g.querySelector('.cx');ln.setAttribute('x1',X(i));ln.setAttribute('x2',X(i));
+        [['.dp',d.plan],['.dr',d.real]].forEach(function(q){var e=g.querySelector(q[0]),v=q[1][i];e.setAttribute('visibility',v==null?'hidden':'inherit');if(v!=null){e.setAttribute('cx',X(i));e.setAttribute('cy',Y2(v))}})},
+      txt:function(i){var g=function(v){return v[i]==null?v[v.length-1]:v[i]},a=g(d.plan),b=g(d.real);
+        return '<b>'+(i?'Cuota '+i:'Desembolso')+'</b> · '+fmtD(i?P.dates[i]:P.desem)+'<br>'+(c==='saldo'?'Saldo: plan ':'Interés acumulado: plan ')+fmt(a)+' · real '+fmt(b)},hint:'Toca o desliza sobre la gráfica para ver cada cuota.'};
+  }
+  el.innerHTML='<svg class="chart" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+s+'</svg>';
+  el._w=W;el._i=null;pick(el,null);
+}
+function pick(el,i){
+  if(!el._p)return;el._i=i;el._p.show(i);
+  var r=document.getElementById('ro-'+el.getAttribute('data-c')+'-'+el.getAttribute('data-k'));
+  if(r)r.innerHTML=i==null?el._p.hint+'<br>&nbsp;':el._p.txt(i);
+}
+function drawPlots(force){Array.prototype.forEach.call(document.querySelectorAll('.view:not([hidden]) .plot'),function(el){if(force||el._w!==Math.floor(el.clientWidth))drawPlot(el)})}
+function plotAt(e){var el=e.target.closest?e.target.closest('.plot'):null;if(!el||!el._p)return;var i=el._p.at(e.clientX-el.getBoundingClientRect().left);if(i!==el._i)pick(el,i)}
+document.addEventListener('pointerdown',plotAt);
+document.addEventListener('pointermove',plotAt);
+document.addEventListener('pointerout',function(e){if(e.pointerType!=='mouse')return;var el=e.target.closest?e.target.closest('.plot'):null;if(el&&!el.contains(e.relatedTarget))pick(el,null)});
+document.addEventListener('keydown',function(e){
+  var el=document.activeElement;if(!el||!el.classList.contains('plot')||!el._p)return;
+  var i=el._i,n=el._p.n;
+  if(e.key==='ArrowRight')i=i==null?0:Math.min(n-1,i+1);else if(e.key==='ArrowLeft')i=i==null?n-1:Math.max(0,i-1);else if(e.key==='Home')i=0;else if(e.key==='End')i=n-1;else return;
+  e.preventDefault();pick(el,i);
+});
+var rsz=null;window.addEventListener('resize',function(){clearTimeout(rsz);rsz=setTimeout(function(){drawPlots()},120)});
+/* barras que comparan el total a pagar de cada simulación */
+function cmpBars(list){
+  var ok=list.filter(function(it){return !it.x.m.s.gen.real.open}),mx=Math.max.apply(null,ok.map(function(it){return it.x.m.s.gen.real.total}).concat([1]));
+  return '<section class="card"><h2>Total a pagar por simulación</h2><div class="hb">'+list.map(function(it){
+    var s=it.x.m.s.gen.real,nm='<span class="hn">'+esc(it.sim.name)+'</span>';
+    if(s.open)return '<div>'+nm+'<span class="hv">No termina de pagarse con esa cuota</span></div>';
+    var cap=s.total-s.inter-s.seg-s.gas,seg=[['c1',cap],['c2',s.inter],['c3',s.seg+s.gas]].filter(function(q){return q[1]>0});
+    return '<div>'+nm+'<span class="ht"><span class="hbar" style="width:'+(s.total/mx*100).toFixed(2)+'%">'+seg.map(function(q){return '<i class="'+q[0]+'" style="flex:'+(q[1]/s.total).toFixed(5)+' 1 0"></i>'}).join('')+'</span></span><span class="hv"><b>'+compact(s.total)+'</b> · interés '+compact(s.inter)+' · seguro y gastos '+compact(s.seg+s.gas)+'</span></div>';
+  }).join('')+'</div>'+L3+'</section>';
+}
+
+/* ---------- terminar antes: cuánto abonar para acabar en una cuota elegida ---------- */
+var GOAL={};
+function goalRun(s,k0,t,e,each){
+  var r2={tit:R.tit,otr:R.otr},Q=Object.assign({},P,{modo:'plazo'});
+  r2[s]=R[s].map(function(x,k){return k>=k0&&(each?k<=t:k===k0)?{paid:x.paid,pago:x.pago,fab:x.fab,abono:grp(parseMoney(x.abono)+e)}:x});
+  var rows=buildPair(Q,r2,P.X,M.share.tit)[s];
+  return {end:lastLive(rows),inter:sumK(rows,'D',rows.length)};
+}
+function goalNext(s){for(var k=M.nc[s]+1;k<=KMAX;k++)if(M.real[s][k-1].live)return k;return 0}
+function goalSolve(s,k0,t,each){
+  var lo=0,hi=Math.ceil(M.real[s][k0-1].C/1000)+1;
+  if(goalRun(s,k0,t,hi*1000,each).end>t)return null;
+  while(hi-lo>1){var m=Math.floor((lo+hi)/2);if(goalRun(s,k0,t,m*1000,each).end<=t)hi=m;else lo=m}
+  return {e:hi*1000,r:goalRun(s,k0,t,hi*1000,each)};
+}
+function goalHTML(s){
+  var k0=goalNext(s),end=M.s[s].real.meses;
+  if(M.s[s].real.open||!k0||end-k0<1)return '';
+  var t=GOAL[s];if(!(t>=k0&&t<end))t=GOAL[s]=Math.max(k0,Math.min(end-1,end-12>k0?end-12:Math.floor((k0+end)/2)));
+  var o='';for(var k=end-1;k>=k0;k--)o+='<option value="'+k+'"'+(k===t?' selected':'')+'>Cuota '+k+' · '+fmtD(P.dates[k])+'</option>';
+  return '<section class="card"><h2>Terminar antes</h2><p class="hint" style="margin:0 0 12px">Hoy terminas en la cuota '+end+', el '+fmtD(P.dates[end])+'. Elige cuándo quieres terminar.</p><label class="f">Quiero terminar en<select data-goal="'+s+'">'+o+'</select></label><div id="gr-'+s+'">'+goalRes(s,k0,t)+'</div></section>';
+}
+function goalRes(s,k0,t){
+  var cur=M.s[s].real.inter,one=goalSolve(s,k0,t,false),all=goalSolve(s,k0,t,true);
+  var box=function(g,ti,su,m){return g?'<div class="goal"><span>'+ti+'</span><b>'+fmt(g.e)+'</b><small>'+su+(cur-g.r.inter>0?' · ahorras '+fmt(cur-g.r.inter)+' en intereses':'')+'</small><button type="button" class="btn small" data-act="goalMake" data-s="'+s+'" data-m="'+m+'">Crear simulación con este plan</button></div>':''};
+  return '<div class="goals">'+box(all,'Abono cada mes','desde la cuota '+k0+', además de la cuota','all')+box(one,'Un solo abono','el día de la cuota '+k0+' ('+fmtD(P.dates[k0])+')','one')+'</div><p class="note">Redondeado hacia arriba a miles. Supone que mantienes la misma cuota (reducir el plazo) y conserva los abonos que ya registraste. Crear la simulación no cambia la actual.</p>';
+}
+function goalMake(s,m){
+  var k0=goalNext(s),t=GOAL[s],each=m==='all',g=goalSolve(s,k0,t,each);if(!g)return;
+  var src=curSim(),sim=cloneSim(S.active,true,(src.name.slice(0,38)+' · termina '+fmtD(P.dates[t]).slice(3)));
+  for(var k=k0;k<=(each?t:k0);k++){var x=sim.r[s][k]||{paid:false,pago:'',abono:''};x.abono=grp(parseMoney(x.abono)+g.e);sim.r[s][k]=x}
+  sim.p.modo='plazo';sim.r[s]=sparse(expand(sim.r[s]));activate(sim.id);showTab('sims');
+}
+
+function topKpis(k){
+  var a=M.s[k].sim,b=M.s[k].real,nc=M.nc[k],paid=0;
+  if(k==='gen'){M.real.gen.forEach(function(r){if(r.st==='Pagada')paid++})}
+  else{for(var n=1;n<=P.plazo;n++)if(R[k][n].paid&&M.real[k][n-1].live)paid++}
+  var d=function(x,y){return '<span class="'+dcls(x,y)+'">'+sgn(y-x)+'</span>'};
+  return '<div class="kpis">'+
+    kpi('Cuotas pagadas',paid+' de '+P.plazo,fmt(M.monto[k])+((k==='gen'||P.simple)?'':' · '+pct(M.share[k])+' del total'))+
+    kpi('Saldo '+(nc>0?'a la cuota '+nc:'actual'),compact(b.cutSaldo),'plan '+compact(a.cutSaldo)+' · '+d(a.cutSaldo,b.cutSaldo))+
+    kpi('Intereses totales',b.open?'Sin final':compact(b.inter),b.open||a.open?'':'plan '+compact(a.inter)+' · '+d(a.inter,b.inter))+
+    kpi('Termina',finTxt(b),b.open||a.open?'':'plan '+fmtD(a.fin)+' · '+b.meses+' de '+a.meses+' cuotas')+'</div>';
+}
+function genHTML(){
+  var sim=M.sim.gen,real=M.real.gen,rows='';
+  var dn=Math.max(P.plazo,lastLive(real),lastLive(sim));
+  for(var j=0;j<dn;j++){
+    var a=sim[j],b=real[j],d=b.K-a.K,cls=Math.round(d)>0?'neg':Math.round(d)<0?'pos':'';
+    rows+='<tr class="'+(b.I>0?'hasab':b.st==='Pagada'?'paid':b.st==='Sin pagar'?'miss':(!b.live?'closed':''))+'"><td>'+b.k+'</td><td>'+fmtD(b.date)+'</td><td>'+b.st+'</td><td>'+grp(a.G)+'</td><td>'+grp(a.K)+'</td><td>'+grp(b.G)+'</td><td>'+(b.I>0?grp(b.I):'-')+'</td><td>'+grp(b.K)+'</td><td class="'+cls+'">'+sgn(d).replace(/\$\s/,'')+'</td></tr>';
+  }
+  var okAll=M.s.gen.real.ok&&M.s.tit.real.ok&&M.s.otr.real.ok,paidG=0;
+  real.forEach(function(x){if(x.st==='Pagada')paidG++});
+  return '<div class="stack" style="margin-top:0">'+topKpis('gen')+openNotice()+gapNotice('tit')+(P.simple?'':gapNotice('otr'))+chartsHTML('gen')+
+    '<section class="card"><h2>Real contra plan del banco</h2>'+cmpTable('gen')+
+    '<p class="note">'+(M.nc.gen>0?'Los valores «a la cuota '+M.nc.gen+'» llegan hasta la última cuota marcada como pagada'+(P.simple?'.':' en los subcréditos.'):'Aún no hay cuotas marcadas como pagadas. Márcalas en '+(P.simple?'«Registro»':'«'+esc(P.nameT)+'» y «'+esc(P.nameS)+'»')+' para ver la comparación.')+' En verde, lo que te conviene frente al plan; en rojo, lo que te cuesta más.</p></section>'+
+    '<section class="card"><button type="button" class="ghb" data-act="fold" data-k="gen" aria-expanded="'+(OPEN.gen?'true':'false')+'" aria-controls="fold-gen"><span class="grow"><h2>Amortización cuota por cuota</h2><span class="sumline">Plan de '+P.plazo+' cuotas · '+paidG+' pagadas · '+(M.s.gen.real.open?'no termina con esta cuota':'real termina en la cuota '+lastLive(real))+'</span></span><span class="chv" aria-hidden="true">›</span></button>'+
+    '<div class="foldbody" id="fold-gen"'+(OPEN.gen?'':' hidden')+'><div class="tw"><table><thead><tr><th>Nº</th><th>Fecha</th><th>Estado</th><th class="s">Cuota plan</th><th class="s">Saldo plan</th><th>Cuota real</th><th>Abono</th><th>Saldo real</th><th>Dif. saldo</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<p class="note">Cuota = capital + interés + seguro + gastos'+(P.simple?'.':', suma de los dos subcréditos. Estado «Parcial»: solo uno de los dos tiene la cuota pagada.')+' Filas naranja: con abono a capital. '+(okAll?'Cuadre OK: capital + abonos = monto.':'Revisar: no cuadra con el monto.')+'</p></div></section></div>';
+}
+function subSkeleton(s){
+  var n=Math.min(KMAX,P.plazo+36),h='';
+  for(var k=1;k<=n;k++){
+    var st=R[s][k];
+    h+='<div class="crow" id="r-'+s+'-'+k+'" data-k="'+k+'"><button type="button" class="go" data-act="toggle" data-s="'+s+'" data-k="'+k+'" aria-pressed="false" aria-label="Cuota '+k+' pagada">✓</button>'+
+      '<div class="grow"><span class="t"><b>Cuota '+k+'</b> · <span class="rd"></span></span><em class="bd"></em><span class="s rs"></span><span class="s rs2"></span></div>'+
+      '<div class="amtc"><span class="amt ra"></span><small class="rk"></small></div>'+
+      '<div class="cin"><label>Pago real (total de la cuota)<input class="rowin" type="text" inputmode="numeric" data-s="'+s+'" data-k="'+k+'" data-f="pago" value="'+esc(st.pago)+'" aria-label="Pago real cuota '+k+'"></label>'+
+      '<label>Abono a capital<input class="rowin" type="text" inputmode="numeric" data-s="'+s+'" data-k="'+k+'" data-f="abono" value="'+esc(st.abono)+'" placeholder="0" aria-label="Abono a capital cuota '+k+'"></label>'+
+      '<label class="fabl" hidden>Fecha del abono<input class="rowin" type="date" data-s="'+s+'" data-k="'+k+'" data-f="fab" value="'+esc(st.fab)+'" aria-label="Fecha del abono cuota '+k+'"><small></small></label></div></div>';
+  }
+  built=n;
+  $('#v-'+s).innerHTML='<div class="stack" style="margin-top:0"><div id="kp-'+s+'" class="stack" style="margin-top:0"></div>'+
+    '<section class="card"><button type="button" class="ghb" data-act="fold" data-k="'+s+'" aria-expanded="'+(OPEN[s]?'true':'false')+'" aria-controls="fold-'+s+'"><span class="grow"><h2>Amortización cuota por cuota</h2><span class="sumline" id="fs-'+s+'"></span></span><span class="chv" aria-hidden="true">›</span></button>'+
+    '<div class="foldbody" id="fold-'+s+'"'+(OPEN[s]?'':' hidden')+'><div class="chips"><button type="button" class="chip" data-act="markDue" data-s="'+s+'">Marcar como pagadas las cuotas vencidas</button><button type="button" class="chip" data-act="clearAll" data-s="'+s+'">Desmarcar todas</button></div>'+
+    '<div class="clist" id="list-'+s+'">'+h+'</div>'+
+    '<p class="note">Marca ✓ al pagar la cuota. «Pago real» vacío usa el valor del plan (visible en gris). Las cuotas sin marcar son proyección. Si lo real difiere del plan, debajo aparece lo que decía el plan. Si dejas una cuota sin marcar y pagas otra posterior, la primera cuenta como no pagada. Franja naranja: cuota con abono a capital; al escribir uno puedes poner la fecha en que lo hiciste. El seguro y los gastos del crédito se reparten entre los subcréditos según el saldo de cada uno.</p></div></section></div>';
+}
+function patchSub(s){
+  var rows=M.real[s],sim=M.sim[s],k;
+  $('#kp-'+s).innerHTML=topKpis(s)+openNotice()+gapNotice(s)+(P.simple?'':chartsHTML(s))+goalHTML(s);
+  var paidN=0,nextK=0;
+  for(k=1;k<=P.plazo;k++){if(R[s][k].paid&&rows[k-1].live)paidN++;if(!nextK&&rows[k-1].live&&!R[s][k].paid&&!rows[k-1].missed)nextK=k}
+  var fs=$('#fs-'+s);
+  if(fs)fs.textContent=paidN+' de '+P.plazo+' pagadas · '+(nextK?'próxima: cuota '+nextK+' · '+fmtD(rows[nextK-1].date)+' · '+fmt(rows[nextK-1].G):'sin cuotas pendientes');
+  for(k=1;k<=built;k++){
+    var el=document.getElementById('r-'+s+'-'+k);if(!el)continue;
+    var r=rows[k-1],m=sim[k-1],st=R[s][k];
+    el.hidden=!(r.live||m.live);
+    if(el.hidden)continue;
+    el.className='crow'+(r.missed?' miss':'')+((st.paid&&r.live)?' done':'')+(r.I>0?' hasab':'')+(!r.live?' closed':'');
+    var ck=el.querySelector('.go');ck.setAttribute('aria-pressed',st.paid&&r.live?'true':'false');
+    el.querySelector('.rd').textContent=fmtD(r.date);
+    el.querySelector('.bd').textContent=(r.missed?'sin pagar':'')+(r.I>0?(r.missed?' · ':'')+'abono '+fmt(r.I)+(r.fab?' el '+fmtD(r.fab):''):'');
+    var fl=el.querySelector('.fabl');fl.hidden=!st.abono;
+    if(st.abono){var a0=k>1?P.dates[k-1]:P.desem,fi=fl.querySelector('input');fi.min=isoD(new Date(+a0+864e5));fi.max=isoD(r.date);fl.querySelector('small').textContent='Entre '+fmtD(new Date(+a0+864e5))+' y '+fmtD(r.date)+'. Vacía: el día de la cuota.'}
+    el.querySelector('.rs').textContent=r.live?'Interés '+fmt(r.D)+' · capital '+fmt(r.E)+' · seguro y gastos '+fmt(r.F+r.H):'Crédito cerrado';
+    el.querySelector('.rs2').textContent=(r.live&&m.live&&Math.abs(r.G-m.G)<1&&Math.abs(r.K-m.K)<1)?'':'Plan: cuota '+fmt(m.G)+' · saldo '+compact(m.K);
+    el.querySelector('.ra').textContent=r.live?fmt(r.G):'-';
+    el.querySelector('.rk').textContent=r.live?'saldo '+compact(r.K):'';
+    el.querySelector('[data-f="pago"]').placeholder=grp(m.G);
+  }
+}
+function paramsOut(){$('#paramOut').innerHTML=paramHTML()}
+function refresh(){
+  P=readP(getv);$('#resto').value=grp(P.otr);
+  M=model(P,R);
+  applyTipoUI();updateNav();$('#title').textContent=titleFor(tab);
+  paramsOut();
+  if(tab==='gen')$('#v-gen').innerHTML=genHTML();
+  if(tab==='otr'||tab==='tit'){if(built!==Math.min(KMAX,P.plazo+36))subSkeleton(tab);patchSub(tab)}
+  if(tab==='sims')renderSims();
+  drawPlots(true);
+  schedulePersist();
+}
+function showTab(t,keep){
+  P=readP(getv);
+  if(t==='otr'&&P.simple)t='tit';
+  tab=t;
+  document.body.setAttribute('data-tab',t);
+  ['sims','params','gen','otr','tit'].forEach(function(x){$('#v-'+x).hidden=(x!==t)});
+  var c=curSim();
+  $('#eyebrow').textContent=t==='sims'?'Escenarios guardados':(c?c.name:'Simulación');
+  updateNav();applyTipoUI();pdfBtnUI();
+  $('#title').textContent=titleFor(t);
+  Array.prototype.forEach.call($('#nav').querySelectorAll('button'),function(b){if(b.getAttribute('data-tab')===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(t==='otr'||t==='tit')subSkeleton(t);
+  refresh();
+  if(!keep)window.scrollTo(0,0);
+}
+
+/* ---------- simulaciones guardadas ---------- */
+var STORE_KEY='simulador-credito-datos-v6';
+var DEFP={tipo:'sub',nameT:'Titular',nameS:'Persona 2',monto:'20.000.000',titular:'12.000.000',tasa:'18',ttasa:'na',plazo:'48',fdes:'2027-01-05',fprim:'2027-02-05',seguro:'18.000',gastos:'0',cuotaX:'',modo:'plazo',base:'dias',gas1:'normal'};
+/* tomb: simulaciones eliminadas que faltan por borrar en la nube. owner: cuenta a la que pertenecen los datos de este dispositivo. */
+var S={sims:[],active:null,tomb:{},owner:null},storeOK=true,ptimer=null,DEL=null;
+function uid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function byId(id){for(var i=0;i<S.sims.length;i++)if(S.sims[i].id===id)return S.sims[i];return null}
+function curSim(){return byId(S.active)}
+function sparse(arr){var o={};for(var k=1;k<arr.length;k++){var x=arr[k];if(x&&(x.paid||x.pago||x.abono)){o[k]={paid:!!x.paid,pago:x.pago||'',abono:x.abono||''};if(x.abono&&x.fab)o[k].fab=x.fab}}return o}
+function expand(o){var a=blankR();Object.keys(o||{}).forEach(function(k){var i=+k;if(i>=1&&i<=KMAX&&o[k])a[i]={paid:!!o[k].paid,pago:String(o[k].pago||''),abono:String(o[k].abono||''),fab:/^\d{4}-\d{2}-\d{2}$/.test(o[k].fab||'')?o[k].fab:''}});return a}
+function touch(c){c.at=Math.max(Date.now(),(c.at||0)+1);delete c.demo}
+function captureActive(){
+  var c=curSim();if(!c)return;
+  var p={},r={tit:sparse(R.tit),otr:sparse(R.otr)},ch=false;
+  IDS.forEach(function(k){p[k]=getv(k);if(p[k]!==c.p[k])ch=true});
+  if(JSON.stringify(r)!==JSON.stringify(c.r))ch=true;
+  var nm=$('#simname').value.trim();if(nm&&nm!==c.name){c.name=nm;ch=true}
+  if(ch){c.p=p;c.r=r;touch(c)}
+}
+function loadSim(sim){
+  IDS.forEach(function(k){$('#'+k).value=(sim.p&&sim.p[k]!=null)?sim.p[k]:DEFP[k]});
+  $('#simname').value=sim.name;
+  R={tit:expand(sim.r&&sim.r.tit),otr:expand(sim.r&&sim.r.otr)};built=0;DEL=null;
+}
+function saveUI(){cloudUI()}
+function packState(){return JSON.stringify({v:6,active:S.active,sims:S.sims,tomb:S.tomb,owner:S.owner})}
+function persist(){
+  clearTimeout(ptimer);captureActive();
+  try{localStorage.setItem(STORE_KEY,packState());storeOK=true}catch(e){storeOK=false}
+  scheduleCloud();saveUI();
+}
+function schedulePersist(){clearTimeout(ptimer);ptimer=setTimeout(persist,300)}
+function pinUI(){var c=curSim(),on=!!(c&&c.pinned);$('#pinBtn').classList.toggle('on',on);$('#pinBtn').setAttribute('aria-pressed',on);$('#pinBtn').textContent=on?'📌 Fijada':'📌 Fijar'}
+function togglePin(id){var x=byId(id);if(!x)return;var was=x.pinned;S.sims.forEach(function(y){if(y.pinned){y.pinned=false;touch(y)}});x.pinned=!was;touch(x);persist();pinUI()}
+function activate(id){captureActive();S.active=id;loadSim(curSim());persist();pinUI()}
+function cloneSim(id,withPay,name){
+  captureActive();var src=byId(id);
+  var sim={id:uid(),name:name,pinned:false,at:Date.now(),p:Object.assign({},src.p),r:withPay?JSON.parse(JSON.stringify(src.r||{tit:{},otr:{}})):{tit:{},otr:{}}};
+  if(src.plan)sim.plan=JSON.parse(JSON.stringify(src.plan));
+  S.sims.push(sim);return sim;
+}
+function newSim(name,base){
+  if(base==='ejemplo'){captureActive();var sim={id:uid(),name:name,pinned:false,at:Date.now(),p:Object.assign({},DEFP),r:{tit:{},otr:{}}};S.sims.push(sim);return sim}
+  return cloneSim(S.active,base==='copy',name);
+}
+function delSim(id){
+  var i=S.sims.indexOf(byId(id));if(i<0||S.sims.length<2)return;
+  var was=id===S.active;S.sims.splice(i,1);S.tomb[id]=Date.now();
+  if(was){var n=S.sims.filter(function(x){return x.pinned})[0]||S.sims[0];S.active=n.id;loadSim(n)}
+  persist();pinUI();
+}
+/* Limpia una simulación que llega de la nube, de un respaldo o del navegador. */
+function normSim(x){
+  if(!x||typeof x!=='object'||!/^[\w-]{1,64}$/.test(String(x.id||'')))return null;
+  var q=x.p&&typeof x.p==='object'?x.p:{},p={},r=x.r&&typeof x.r==='object'?x.r:{};
+  IDS.forEach(function(k){p[k]=q[k]!=null?String(q[k]).slice(0,40):DEFP[k]});
+  if(p.tipo!=='simple')p.tipo='sub';if(p.modo!=='cuota')p.modo='plazo';if(!TT[p.ttasa])p.ttasa='na';if(['dias','30','365'].indexOf(p.base)<0)p.base='dias';
+  p.gas1=q.gas1==='normal'?'normal':'doble';/* las simulaciones anteriores a esta opción cobraban doble */
+  ['fdes','fprim'].forEach(function(k){if(!/^\d{4}-\d{2}-\d{2}$/.test(p[k]))p[k]=DEFP[k]});
+  var s={id:String(x.id),name:String(x.name==null?'':x.name).trim().slice(0,60)||'Simulación',pinned:x.pinned===true,at:Number(x.at)||0,p:p,r:{tit:sparse(expand(r.tit)),otr:sparse(expand(r.otr))}};
+  if(x.demo===true)s.demo=true;
+  var pl=x.plan;
+  if(pl&&pl.p&&typeof pl.p==='object'&&Array.isArray(pl.rows)&&pl.rows.length&&pl.rows.length<=MAXN&&pl.rows.every(function(w){return typeof w==='string'&&w.split(';').length===6&&w.split(';').every(function(n){return n!==''&&isFinite(n)})})){
+    var pp={};['monto','tasa','plazo','fdes','fprim','seguro','gastos','cuotaX','base','gas1'].forEach(function(k){pp[k]=String(pl.p[k]==null?'':pl.p[k]).slice(0,40)});
+    s.plan={p:pp,rows:pl.rows.slice()};
+  }
+  return s;
+}
+function ensureOne(){
+  if(S.sims.some(function(x){return !x.demo}))S.sims=S.sims.filter(function(x){return !x.demo});
+  if(!S.sims.length)S.sims.push({id:uid(),name:'Crédito de ejemplo',pinned:false,demo:true,at:0,p:Object.assign({},DEFP),r:{tit:{},otr:{}}});
+  var pins=S.sims.filter(function(x){return x.pinned}).sort(function(a,b){return b.at-a.at});
+  pins.slice(1).forEach(function(x){x.pinned=false});
+  if(!byId(S.active))S.active=(pins[0]||S.sims[0]).id;
+}
+function readState(key){
+  var raw=null,o={sims:[],active:null,tomb:{},owner:null};
+  try{raw=JSON.parse(localStorage.getItem(key)||'null')}catch(e){raw=null}
+  if(raw&&Array.isArray(raw.sims)){
+    o.sims=raw.sims.map(normSim).filter(Boolean);o.active=raw.active;o.owner=raw.owner||null;
+    if(raw.tomb&&typeof raw.tomb==='object')o.tomb=raw.tomb;
+  }
+  return o;
+}
+function initStore(){
+  S=readState(STORE_KEY);
+  var pin=S.sims.filter(function(x){return x.pinned})[0];
+  if(pin)S.active=pin.id;
+  ensureOne();
+}
+function simMetrics(sim){
+  var g=function(k){return (sim.p&&sim.p[k]!=null)?sim.p[k]:DEFP[k]};
+  var p=readP(g),r={tit:expand(sim.r&&sim.r.tit),otr:expand(sim.r&&sim.r.otr)},m=model(p,r),paid=0;
+  m.real.gen.forEach(function(x){if(x.st==='Pagada')paid++});
+  return {p:p,m:m,paid:paid};
+}
+function renderSims(){
+  captureActive();
+  var list=S.sims.map(function(sim){return {sim:sim,x:simMetrics(sim)}});
+  var minTot=Math.min.apply(null,list.map(function(it){var s=it.x.m.s.gen.real;return s.open?Infinity:s.total}));
+  var cards='',rows='';
+  list.forEach(function(it){
+    var sim=it.sim,p=it.x.p,m=it.x.m,sg=m.s.gen,act=sim.id===S.active,id=esc(sim.id);
+    var tags=(act?'<span class="tag on">Activa</span>':'')+(sim.pinned?'<span class="tag pin">📌 Fijada</span>':'')+'<span class="tag">'+(p.simple?'Sin subcréditos':esc(p.nameT)+' + '+esc(p.nameS))+'</span>';
+    var acts;
+    if(DEL===sim.id){
+      acts='<div class="simact"><span class="confirm">¿Eliminar «'+esc(sim.name)+'» con todos sus pagos?</span><button type="button" class="btn small danger" data-act="delYes" data-id="'+id+'">Sí, eliminar</button><button type="button" class="btn small" data-act="delNo">Cancelar</button></div>';
+    }else{
+      acts='<div class="simact"><button type="button" class="btn small primary" data-act="openSim" data-id="'+id+'">Abrir</button><button type="button" class="btn small" data-act="dupSim" data-id="'+id+'">Duplicar</button><button type="button" class="btn small" data-act="pinSim" data-id="'+id+'">'+(sim.pinned?'Quitar 📌':'📌 Fijar')+'</button>'+(S.sims.length>1?'<button type="button" class="btn small danger" data-act="delSim" data-id="'+id+'">Eliminar</button>':'')+'</div>';
+    }
+    cards+='<div class="simcard'+(act?' act':'')+'"><div class="simhead"><input class="simname" type="text" maxlength="60" value="'+esc(sim.name)+'" data-id="'+id+'" aria-label="Nombre de la simulación" autocomplete="off">'+tags+'</div>'+
+      '<div class="simk">'+
+      '<div><span>Monto</span><b>'+fmt(p.monto)+'</b></div>'+
+      '<div><span>Tasa · plazo</span><b>'+rateIn(p)+' '+TT[p.ttasa].a+' · '+p.plazo+'</b>'+(p.ttasa==='ea'?'':'<small>equivale a '+rateTxt(fromNA(p.tasa,'ea'))+' E.A.</small>')+'</div>'+
+      '<div><span>Cuota mensual</span><b>'+fmt(p.X+p.seguro+p.gastos)+'</b></div>'+
+      '<div><span>Total a pagar</span><b>'+(sg.real.open?'Sin final':compact(sg.real.total))+'</b><small>'+(sg.real.open?'la cuota no alcanza':'plan '+compact(sg.sim.total))+'</small></div>'+
+      '<div><span>Cuotas pagadas</span><b>'+it.x.paid+' de '+p.plazo+'</b></div>'+
+      '<div><span>Saldo actual</span><b>'+compact(sg.real.cutSaldo)+'</b><small>'+(sg.real.open?'no termina':'termina '+fmtD(sg.real.fin))+'</small></div>'+
+      '</div>'+acts+'</div>';
+    rows+='<tr class="'+(act?'actrow':'')+'"><td>'+esc(sim.name)+'</td><td>'+compact(p.monto)+'</td><td>'+rateTxt(fromNA(p.tasa,'ea'))+'</td><td>'+p.plazo+'</td><td>'+fmt(p.X+p.seguro+p.gastos)+'</td><td>'+pctTxt(costEA(p,m.sim.gen,true))+'</td><td>'+(sg.real.open?'-':compact(sg.real.inter))+'</td><td class="'+(Math.abs(sg.real.total-minTot)<1&&list.length>1?'best':'')+'">'+(sg.real.open?'-':compact(sg.real.total))+'</td><td>'+finTxt(sg.real)+'</td></tr>';
+  });
+  var cmp=list.length>1?'<section class="card"><h2>Comparar simulaciones</h2><div class="tw" style="max-height:none"><table class="cmpsim"><thead><tr><th>Simulación</th><th>Monto</th><th>Tasa E.A.</th><th>Cuotas</th><th>Cuota mensual</th><th>Costo real E.A.</th><th>Intereses</th><th>Total a pagar</th><th>Termina</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Intereses y total incluyen los pagos y abonos registrados y la proyección del resto. En verde, el menor total a pagar. El costo real incluye seguro y gastos.</p></section>'+cmpBars(list):'';
+  $('#v-sims').innerHTML='<div class="stack" style="margin-top:0"><section class="card"><div class="gh2"><h2>Tus simulaciones</h2><button type="button" class="btn small primary" data-act="newSim">+ Nueva simulación</button></div>'+
+    '<p class="hint" style="margin-top:0">Cada simulación guarda sus propios parámetros, pagos y abonos. Se guardan solas en este dispositivo y, si inicias sesión, también en tu nube. Cambia el nombre escribiendo sobre él.</p>'+cards+'</section>'+cmp+'</div>';
+}
+function openSheet(){
+  $('#nsName').value='Simulación '+(S.sims.length+1);$('#nsBase').value='ejemplo';$('#nsTipo').value='sub';
+  $('#sheet').hidden=false;
+  setTimeout(function(){var e=$('#nsName');e.focus();e.select()},30);
+}
+function closeSheet(){$('#sheet').hidden=true}
+
+/* ---------- PDF ---------- */
+function saveBlob(blob,fn){
+  var u=URL.createObjectURL(blob),l=document.createElement('a');
+  l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},60000);
+}
+function pdfBtnUI(){$('#pdfBtn').hidden=tab==='sims'}
+function pdfKeys(){return P.simple?['gen']:['gen','tit','otr']}
+function pdfName(k){return k==='gen'?(P.simple?'Crédito':'Crédito general'):'Subcrédito '+lab(k)}
+function pdfRows(k){
+  var real=M.real[k],sim=M.sim[k],n=Math.max(P.plazo,lastLive(real),lastLive(sim)),out=[],t={i:0,c:0,sg:0,ab:0,q:0};
+  for(var j=0;j<n;j++){
+    var r=real[j],m=sim[j];if(!(r.live||m.live))continue;
+    var st=k==='gen'?r.st:(!r.live?'Cerrada':r.missed?'Sin pagar':(R[k][r.k].paid?'Pagada':'Pendiente'));
+    out.push([r.k,fmtD(r.date),st,grp(r.D),grp(r.E),grp(r.F+r.H),r.I>0?grp(r.I):'-',grp(r.G),grp(r.K),m.live?grp(m.K):'-']);
+    t.i+=r.D;t.c+=r.E;t.sg+=r.F+r.H;t.ab+=r.I;t.q+=r.G;
+  }
+  out.push(['','','Total',grp(t.i),grp(t.c),grp(t.sg),grp(t.ab),grp(t.q),'','']);
+  return out;
+}
+/* Generador de PDF propio (sin librerías): Helvetica estándar, páginas A4 horizontales. */
+var HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+function pdfClean(s){
+  s=String(s).replace(/−/g,'-').replace(/\u00a0/g,' ').replace(/[‘’]/g,"'").replace(/[“”]/g,'"');
+  var o='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);o+=(c>=32&&c<=255)?s.charAt(i):'?'}return o;
+}
+function pdfW(s,size,bold){
+  var w=0;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i),ch=s.charAt(i);
+    if(c>126){var d=ch.normalize?ch.normalize('NFD').charCodeAt(0):c;c=(d>=32&&d<=126)?d:(c===183?183:63);if(c===183){w+=278;continue}}
+    w+=(c>=32&&c<=126)?HW[c-32]:556}
+  return w*size/1000*(bold?1.04:1);
+}
+function pdfEsc(s){
+  var o='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i),ch=s.charAt(i);
+    if(ch==='('||ch===')'||ch==='\\')o+='\\'+ch;else if(c>126)o+='\\'+('00'+c.toString(8)).slice(-3);else o+=ch}return o;
+}
+function makePdf(sections){
+  var PW=842,PH=595,ML=40,pages=[],cur=null;
+  function f(n){return (Math.round(n*100)/100).toString()}
+  function newPage(){cur=[];pages.push(cur)}
+  function txt(s,x,y,size,bold,align,gray){
+    s=pdfClean(s);var w=pdfW(s,size,bold),px=align==='r'?x-w:align==='c'?x-w/2:x;
+    cur.push('BT /'+(bold?'F2':'F1')+' '+f(size)+' Tf '+(gray!=null?f(gray)+' g ':'0 g ')+f(px)+' '+f(PH-y)+' Td ('+pdfEsc(s)+') Tj ET');
+  }
+  function rect(x,y,w,h,r,g,bl){cur.push(f(r)+' '+f(g)+' '+f(bl)+' rg '+f(x)+' '+f(PH-y-h)+' '+f(w)+' '+f(h)+' re f 0 g')}
+  sections.forEach(function(sec){
+    newPage();var y=42;
+    txt(sec.title,ML,y,16,true,'l');y+=16;
+    sec.lines.forEach(function(l){txt(l,ML,y,9,false,'l',0.35);y+=13});
+    y+=8;
+    var cw=sec.cols,tw=PW-2*ML,sum=cw.reduce(function(a,c){return a+c},0),xs=[],x0=ML;
+    var widths=cw.map(function(c){return c*tw/sum});
+    widths.forEach(function(w){xs.push(x0);x0+=w});
+    function head(){
+      rect(ML,y-10,tw,16,0.043,0.478,0.388);
+      sec.head.forEach(function(h,i){var al=i<3?'c':'r',px=al==='c'?xs[i]+widths[i]/2:xs[i]+widths[i]-5;cur.push('1 g');txt(h,px,y+1,8,true,al,1)});
+      y+=16;
+    }
+    head();
+    sec.rows.forEach(function(r,ri){
+      if(y>PH-44){newPage();y=42;head()}
+      var last=ri===sec.rows.length-1;
+      if(last)rect(ML,y-9,tw,13,0.85,0.92,0.89);else if(ri%2===1)rect(ML,y-9,tw,13,0.94,0.96,0.95);
+      r.forEach(function(c,i){var al=i<3?'c':'r',px=al==='c'?xs[i]+widths[i]/2:xs[i]+widths[i]-5;txt(c,px,y,8,last,al)});
+      y+=13;
+    });
+  });
+  var n=pages.length,objs=[];
+  objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
+  var kids=[];for(var p=0;p<n;p++)kids.push((5+2*p)+' 0 R');
+  objs[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>';
+  objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  pages.forEach(function(ops,p){
+    var num=(p+1),foot='BT /F1 8 Tf 0.45 g '+f(PW-ML-pdfW('Página '+num+' de '+n,8,false))+' 18 Td ('+pdfEsc(pdfClean('Página '+num+' de '+n))+') Tj ET';
+    var s=ops.join('\n')+'\n'+foot;
+    objs[5+2*p]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(6+2*p)+' 0 R >>';
+    objs[6+2*p]='<< /Length '+s.length+' >>\nstream\n'+s+'\nendstream';
+  });
+  var out='%PDF-1.4\n',off=[];
+  for(var i=1;i<objs.length;i++){off[i]=out.length;out+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
+  var xr=out.length;out+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+  for(i=1;i<objs.length;i++)out+=('0000000000'+off[i]).slice(-10)+' 00000 n \n';
+  out+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  var u=new Uint8Array(out.length);for(i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+  return new Blob([u],{type:'application/pdf'});
+}
+function buildPdf(keys){
+  var sim=curSim(),secs=keys.map(function(k){
+    var s=M.s[k],nm=pdfName(k);
+    return {title:'Amortización · '+nm,
+      lines:[(sim?sim.name:'Simulación')+' · monto '+fmt(M.monto[k])+(k==='gen'||P.simple?'':' ('+pct(M.share[k])+' del total)')+' · tasa '+rateIn(P)+' '+TT[P.ttasa].n+(P.ttasa==='ea'?'':' ('+rateTxt(fromNA(P.tasa,'ea'))+' efectiva anual)')+' · '+P.plazo+' cuotas',
+        'Desembolso '+fmtD(P.desem)+' · primera cuota '+fmtD(P.first)+' · cuota mensual '+fmt((P.X+P.seguro+P.gastos)*M.share[k])+' · '+(s.real.open?'no termina con esta cuota':'termina '+fmtD(s.real.fin)+' ('+s.real.meses+' cuotas)'),
+        'Intereses totales '+fmt(s.real.inter)+' · seguros y gastos '+fmt(s.real.seg+s.real.gas)+' · total a pagar '+fmt(s.real.total)+(s.real.open?' (hasta la cuota '+KMAX+')':' · costo real del crédito con seguro y gastos '+pctTxt(costEA(P,M.sim.gen,true))+' efectiva anual'),
+        'Generado el '+fmtD(new Date())+'. Valores en pesos. Las cuotas sin marcar como pagadas son proyección.'],
+      head:['Nº','Fecha','Estado','Interés','Capital','Seguro y gastos','Abono','Cuota','Saldo','Saldo plan'],
+      cols:[34,70,70,82,82,82,74,86,92,98],rows:pdfRows(k)};
+  });
+  return makePdf(secs);
+}
+function pdfSave(keys){
+  var msg=$('#pdfMsg');
+  var blob;try{blob=buildPdf(keys)}catch(e){msg.textContent='No se pudo generar el PDF. Intenta de nuevo.';return}
+  var base=(curSim()?curSim().name:'amortizacion').replace(/[^\wÁÉÍÓÚÑáéíóúñ\- ]+/g,'').trim().replace(/\s+/g,'-')||'amortizacion';
+  var fn='Amortizacion-'+base+(keys.length===1?'-'+pdfName(keys[0]).replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g,'-'):'')+'.pdf';
+  saveBlob(blob,fn);closePdf();
+}
+function closePdf(){$('#pdfSheet').hidden=true;$('#pdfGo').disabled=false}
+function openPdf(){
+  if(P.simple){pdfSave(['gen']);return}
+  var h='';pdfKeys().forEach(function(k){h+='<label class="pk"><input type="checkbox" value="'+k+'" checked><span>'+esc(pdfName(k))+'<small>'+fmt(M.monto[k])+' · '+(k==='gen'?'suma de los dos subcréditos':pct(M.share[k])+' del total')+'</small></span></label>'});
+  $('#pdfOpts').innerHTML=h;$('#pdfMsg').textContent='';$('#pdfGo').disabled=false;$('#pdfSheet').hidden=false;
+}
+function pdfGo(){
+  var ks=[];Array.prototype.forEach.call($('#pdfOpts').querySelectorAll('input:checked'),function(i){ks.push(i.value)});
+  if(!ks.length){$('#pdfMsg').textContent='Elige al menos un crédito.';return}
+  pdfSave(ks);
+}
+
+/* ---------- nube: Firebase Authentication + Firestore (opcional) ----------
+   Cada simulación es un documento en usuarios/{uid}/creditos/{id}. Gana la versión modificada más tarde.
+   La configuración se pega en la app y se guarda solo en este navegador. */
+var KEY_FB='simulador-credito-firebase',SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+var IS_WEB=/^https?:$/.test(location.protocol);
+var NO_WEB_MSG='La nube no funciona abriendo el archivo directo. Abre la app desde su dirección https (por ejemplo, GitHub Pages).';
+var FB={cfg:null,app:null,auth:null,db:null,user:null,unsub:null,unsubAuth:null,ready:false,remote:{},sent:{},status:'local',msg:'',timer:null,sdk:null,run:0};
+var PILL={local:'☁ Local',connecting:'☁ Conectando…',auth:'☁ Iniciar sesión',ok:'☁ Guardado',saving:'☁ Guardando…',offline:'☁ Sin conexión',err:'☁ Revisar nube'};
+function setCloud(st,msg){FB.status=st;FB.msg=msg||'';cloudUI()}
+function cloudUI(){
+  var b=$('#cloudBtn'),st=FB.status,bad=st==='err'||(!storeOK&&st!=='ok'),u=FB.user;
+  b.textContent=!storeOK&&st!=='ok'&&st!=='err'?'⚠ No se guarda aquí':PILL[st];b.classList.toggle('err',bad);
+  var base={local:'Tus datos están solo en este dispositivo.',connecting:'Conectando con Firebase…',auth:'Firebase está configurado. Falta iniciar sesión.',ok:'Todo guardado en tu nube.',saving:'Subiendo cambios…',offline:'Sin conexión. Los cambios quedan aquí y se suben al volver el internet.',err:'Hay un problema con la nube.'}[st];
+  $('#cloudStatus').textContent=(u?u.email+' · ':'')+(FB.msg||base);
+  $('#cRetry').hidden=!(st==='err'&&FB.cfg&&IS_WEB);
+  $('#cSession').hidden=!u;$('#cLogin').hidden=!(FB.auth&&!u);
+  $('#cConfig').hidden=!!FB.cfg;$('#cForget').hidden=!FB.cfg||!!u;
+}
+function cloudMsg(s,bad){var e=$('#cloudMsg');e.textContent=s||'';e.classList.toggle('bad',!!bad);if(s&&e.scrollIntoView)e.scrollIntoView({block:'nearest'})}
+function withTimeout(p,ms){
+  return new Promise(function(res,rej){
+    var t=setTimeout(function(){rej({code:'timeout'})},ms);
+    p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)});
+  });
+}
+function cloudErr(e){
+  var c=(e&&e.code)||'';
+  return {
+    'auth/invalid-email':'El correo no es válido.',
+    'auth/user-not-found':'No existe una cuenta con ese correo.',
+    'auth/wrong-password':'Correo o contraseña incorrectos.',
+    'auth/invalid-credential':'Correo o contraseña incorrectos.',
+    'auth/invalid-login-credentials':'Correo o contraseña incorrectos.',
+    'auth/email-already-in-use':'Ese correo ya tiene cuenta. Toca «Iniciar sesión».',
+    'auth/weak-password':'La contraseña debe tener al menos 6 caracteres.',
+    'auth/too-many-requests':'Demasiados intentos. Espera unos minutos.',
+    'auth/network-request-failed':'No hay conexión con Firebase. Revisa tu internet.',
+    'auth/operation-not-allowed':'Falta activar Correo electrónico/contraseña en Firebase, Authentication, Sign-in method.',
+    'auth/admin-restricted-operation':'La creación de cuentas está desactivada en este proyecto.',
+    'auth/unauthorized-domain':'Agrega este dominio en Firebase, Authentication, Settings, Authorized domains.',
+    'auth/configuration-not-found':'Falta activar Authentication en tu proyecto de Firebase.',
+    'auth/api-key-not-valid.-please-pass-a-valid-api-key.':'La apiKey no es válida. Quita la configuración y pégala de nuevo.',
+    'auth/invalid-api-key':'La apiKey no es válida. Quita la configuración y pégala de nuevo.',
+    'permission-denied':'Firestore negó el acceso. Publica las reglas de «usuarios/{uid}/creditos» en tu proyecto.',
+    'not-found':'Falta crear la base de datos en Firestore Database.',
+    'sdk':'No se pudo cargar Firebase. Revisa tu internet.',
+    'timeout':'Firebase no respondió a tiempo. Revisa tu internet.'
+  }[c]||('No se pudo completar'+(c?' ('+c+').':'.'));
+}
+function parseCfg(txt){
+  var o={};txt=String(txt||'').replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
+  if(/private_key|service_account|BEGIN [A-Z ]*PRIVATE KEY/.test(txt))return {secret:true};
+  ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(function(k){
+    var m=new RegExp('\\b'+k+'["\']?\\s*:\\s*["\']([^"\']+)["\']').exec(txt);if(m)o[k]=m[1].trim();
+  });
+  if(!o.apiKey||!/^[a-z0-9-]+$/.test(o.projectId||''))return null;
+  if(!o.authDomain)o.authDomain=o.projectId+'.firebaseapp.com';
+  return o;
+}
+function loadScript(src){
+  return new Promise(function(res,rej){
+    var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){s.remove();rej({code:'sdk'})};document.head.appendChild(s);
+  });
+}
+function ensureSDK(){
+  if(!FB.sdk)FB.sdk=loadScript(SDK+'firebase-app-compat.js').then(function(){return loadScript(SDK+'firebase-auth-compat.js')}).then(function(){return loadScript(SDK+'firebase-firestore-compat.js')}).catch(function(e){FB.sdk=null;throw e});
+  return FB.sdk;
+}
+function stopListen(){if(FB.unsub){FB.unsub();FB.unsub=null}clearTimeout(FB.timer);FB.ready=false;FB.remote={};FB.sent={}}
+function disconnect(){
+  FB.run++;stopListen();
+  if(FB.unsubAuth){FB.unsubAuth();FB.unsubAuth=null}
+  var app=FB.app;FB.app=FB.auth=FB.db=FB.user=null;
+  return app?app.delete().catch(function(){}):Promise.resolve();
+}
+function connect(){
+  if(!FB.cfg){setCloud('local');return Promise.resolve()}
+  if(!IS_WEB){setCloud('err',NO_WEB_MSG);return Promise.resolve()}
+  setCloud('connecting');
+  return disconnect().then(function(){
+    var run=FB.run;
+    return withTimeout(ensureSDK(),25000).then(function(){
+      if(run!==FB.run)return;
+      FB.app=window.firebase.initializeApp(FB.cfg,'credito_'+FB.cfg.projectId);
+      FB.auth=FB.app.auth();FB.db=FB.app.firestore();
+      return withTimeout(new Promise(function(res,rej){
+        FB.unsubAuth=FB.auth.onAuthStateChanged(function(u){if(run!==FB.run)return;if(u)onLogin(u);else onLogout();res()},rej);
+      }),20000);
+    }).catch(function(e){
+      if(run!==FB.run)return;
+      if(!navigator.onLine)setCloud('offline');else setCloud('err',cloudErr(e));
+    });
+  });
+}
+function onLogout(){stopListen();FB.user=null;setCloud('auth')}
+function onLogin(u){
+  FB.user=u;captureActive();
+  if(S.owner&&S.owner!==u.uid){
+    /* otra cuenta usó este dispositivo: sus datos se apartan y no se mezclan */
+    try{localStorage.setItem(STORE_KEY+'-'+S.owner,packState())}catch(e){setCloud('err','No hay espacio para separar los datos de la otra cuenta.');return}
+    S=readState(STORE_KEY+'-'+u.uid);ensureOne();S.owner=u.uid;loadSim(curSim());persist();showTab(tab,true);pinUI();
+  }else{S.owner=u.uid;persist()}
+  listen();
+}
+function col(){return FB.db.collection('usuarios').doc(FB.user.uid).collection('creditos')}
+function listen(){
+  stopListen();setCloud('connecting','Buscando tus simulaciones…');
+  FB.unsub=col().onSnapshot({includeMetadataChanges:true},function(snap){
+    if(snap.metadata.fromCache&&!FB.ready){if(!navigator.onLine)setCloud('offline');return}
+    FB.ready=true;merge(snap);
+    if(FB.status==='err')return;
+    if(snap.metadata.fromCache)setCloud('offline');
+    else{push();setCloud(snap.metadata.hasPendingWrites||unsynced()?'saving':'ok')}
+  },function(e){FB.unsub=null;FB.ready=false;setCloud('err',cloudErr(e))});
+}
+function merge(snap){
+  captureActive();
+  var was=S.active,ch=false,re=false,seen={};
+  snap.docs.forEach(function(d){
+    var x=d.data(),id=d.id,at=Number(x.at)||0,l=byId(id);seen[id]=at;
+    if(x.deleted===true){
+      if(l&&l.at<=at){S.sims.splice(S.sims.indexOf(l),1);ch=true}
+      if(!d.metadata.hasPendingWrites)delete S.tomb[id];
+      return;
+    }
+    if(S.tomb[id]){if(S.tomb[id]>=at)return;delete S.tomb[id]}
+    if(l&&l.at>=at)return;
+    var n=normSim(Object.assign({},x,{id:id,demo:false}));if(!n)return;
+    if(l){S.sims[S.sims.indexOf(l)]=n;if(id===S.active)re=true}else S.sims.push(n);
+    ch=true;
+  });
+  FB.remote=seen;
+  if(!ch)return;
+  ensureOne();
+  if(re||S.active!==was)loadSim(curSim());
+  persist();pinUI();showTab(tab,true);
+}
+function pendingSims(){return S.sims.filter(function(x){return !x.demo&&!(FB.remote[x.id]>=x.at)})}
+function pendingTombs(){return Object.keys(S.tomb).filter(function(id){return FB.remote[id]!==undefined&&FB.remote[id]<S.tomb[id]})}
+function unsynced(){return pendingSims().length+pendingTombs().length>0}
+function push(){
+  if(!FB.ready||!FB.user||FB.status==='err')return;
+  var run=FB.run,put=function(id,at,doc){
+    if(FB.sent[id]===at)return;FB.sent[id]=at;
+    col().doc(id).set(doc).catch(function(e){if(run!==FB.run||!FB.user)return;setCloud('err',cloudErr(e))});
+  };
+  pendingSims().forEach(function(x){put(x.id,x.at,{name:x.name,pinned:!!x.pinned,at:x.at,p:x.p,r:x.r,plan:x.plan||null})});
+  pendingTombs().forEach(function(id){put(id,S.tomb[id],{deleted:true,at:S.tomb[id]})});
+}
+function scheduleCloud(){
+  if(!FB.ready||!FB.user||FB.status==='err'||!unsynced())return;
+  if(FB.status==='ok')FB.status='saving';
+  clearTimeout(FB.timer);FB.timer=setTimeout(push,900);
+}
+function creds(){
+  var e=$('#cEmail').value.trim(),p=$('#cPass').value;
+  if(!e||!p){cloudMsg('Escribe tu correo y tu contraseña.',true);return null}
+  return {e:e,p:p};
+}
+function authRun(fn){
+  var c=creds();if(!c||!FB.auth)return;
+  cloudMsg('');var bs=$('#cLogin').querySelectorAll('button');
+  var dis=function(v){Array.prototype.forEach.call(bs,function(b){b.disabled=v})};dis(true);
+  withTimeout(fn(c),25000).then(function(){dis(false);$('#cPass').value='';cloudMsg('Sesión iniciada.')},function(e){dis(false);cloudMsg(cloudErr(e),true)});
+}
+function resetLocal(uidOut){
+  try{localStorage.removeItem(STORE_KEY);if(uidOut)localStorage.removeItem(STORE_KEY+'-'+uidOut)}catch(e){}
+  S={sims:[],active:null,tomb:{},owner:null};ensureOne();loadSim(curSim());persist();pinUI();showTab('params');
+}
+var wipeAsk=null;
+var CLOUD={
+  cloud:function(){cloudMsg('');wipeReset();cloudUI();$('#cloudSheet').hidden=false},
+  closeCloud:function(){$('#cloudSheet').hidden=true;$('#cPass').value=''},
+  cloudRetry:function(){cloudMsg('');connect()},
+  cloudSave:function(){
+    var c=parseCfg($('#cCfg').value);
+    if(c&&c.secret){$('#cCfg').value='';cloudMsg('Eso es una clave privada de administrador, no la firebaseConfig. No la pegues en ninguna app ni la subas a GitHub. Copia la configuración de la app web.',true);return}
+    if(!c){cloudMsg('No encontré apiKey y projectId en ese texto. Copia el bloque firebaseConfig completo.',true);return}
+    FB.cfg=c;try{localStorage.setItem(KEY_FB,JSON.stringify(c))}catch(e){}
+    $('#cCfg').value='';cloudMsg('');connect();
+  },
+  cloudForget:function(){try{localStorage.removeItem(KEY_FB)}catch(e){}FB.cfg=null;disconnect().then(function(){setCloud('local')});cloudMsg('Configuración quitada. Tus simulaciones siguen en este dispositivo.')},
+  cloudNew:function(){authRun(function(c){return FB.auth.createUserWithEmailAndPassword(c.e,c.p)})},
+  cloudReset:function(){
+    var e=$('#cEmail').value.trim();if(!e){cloudMsg('Escribe tu correo y vuelve a tocar.',true);return}
+    FB.auth.sendPasswordResetEmail(e).then(function(){cloudMsg('Si ese correo tiene cuenta, te llegará un mensaje para cambiar la contraseña.')},function(x){cloudMsg(cloudErr(x),true)});
+  },
+  cloudOut:function(){persist();push();stopListen();FB.auth.signOut().then(function(){cloudMsg('Sesión cerrada. Tus datos siguen en este dispositivo.')})},
+  cloudWipe:function(b){
+    if(!wipeAsk){b.textContent='¿Seguro? Toca otra vez para borrar';wipeAsk=setTimeout(wipeReset,6000);return}
+    wipeReset();persist();push();
+    var no=function(){cloudMsg('No pude confirmar que todo esté en la nube, así que no borré nada. Intenta con internet.',true)};
+    if(!FB.ready||FB.status==='err'||FB.status==='offline'){no();return}
+    var id=FB.user.uid;
+    withTimeout(FB.db.waitForPendingWrites(),10000).then(function(){
+      if(FB.status==='err'||unsynced()){no();return}
+      stopListen();return FB.auth.signOut().then(function(){resetLocal(id);cloudMsg('Sesión cerrada y datos borrados de este dispositivo. Siguen en tu nube.')});
+    }).catch(no);
+  },
+  cloudRules:function(b){
+    var tx=$('#cRules').textContent,ok=function(){b.textContent='Copiadas';setTimeout(function(){b.textContent='Copiar reglas'},2000)};
+    var sel=function(){var r=document.createRange();r.selectNodeContents($('#cRules'));var s=getSelection();s.removeAllRanges();s.addRange(r)};
+    if(navigator.clipboard)navigator.clipboard.writeText(tx).then(ok,sel);else sel();
+  },
+  cloudExport:function(){
+    persist();
+    saveBlob(new Blob([JSON.stringify({app:'simulador-credito',v:1,sims:S.sims},null,1)],{type:'application/json'}),'respaldo-simulador-credito-'+new Date().toISOString().slice(0,10)+'.json');
+  },
+  cloudImport:function(){$('#cFile').value='';$('#cFile').click()}
+};
+function wipeReset(){clearTimeout(wipeAsk);wipeAsk=null;$('#cWipe').textContent='Cerrar sesión y borrar los datos de este dispositivo'}
+function importText(tx){
+  var o=null;try{o=JSON.parse(tx)}catch(e){}
+  if(!o||o.app!=='simulador-credito'||!Array.isArray(o.sims)){cloudMsg('Ese archivo no es un respaldo de este simulador.',true);return}
+  captureActive();
+  var same=function(a,b){return a.name===b.name&&JSON.stringify([a.p,a.r,a.plan||null])===JSON.stringify([b.p,b.r,b.plan||null])},n=0,last=null;
+  o.sims.map(normSim).filter(Boolean).forEach(function(x){
+    delete x.demo;var l=byId(x.id);
+    if(l&&same(l,x))return;
+    if(l){x.id=uid();x.name=(x.name+' (importada)').slice(0,60);x.pinned=false}
+    if(x.pinned)S.sims.forEach(function(y){if(y.pinned){y.pinned=false;touch(y)}});
+    x.at=Math.max(Date.now(),(S.tomb[x.id]||0)+1,(FB.remote[x.id]||0)+1);delete S.tomb[x.id];
+    S.sims.push(x);last=x.id;n++;
+  });
+  if(!n){cloudMsg('Ya tenías todo lo de ese respaldo.');return}
+  S.active=last;ensureOne();loadSim(curSim());persist();pinUI();showTab('sims');
+  cloudMsg(n===1?'Se importó 1 simulación.':'Se importaron '+n+' simulaciones.');
+}
+function cloudInit(){
+  try{FB.cfg=JSON.parse(localStorage.getItem(KEY_FB)||'null')}catch(e){FB.cfg=null}
+  $('#cLogin').addEventListener('submit',function(e){e.preventDefault();authRun(function(c){return FB.auth.signInWithEmailAndPassword(c.e,c.p)})});
+  $('#cFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var r=new FileReader();r.onload=function(){importText(r.result)};r.onerror=function(){cloudMsg('No se pudo leer el archivo.',true)};r.readAsText(f);
+  });
+  window.addEventListener('online',function(){if(FB.cfg&&!FB.auth)connect()});
+  connect();
+}
+
+/* ---------- eventos ---------- */
+['monto','titular','seguro','gastos','plazo'].forEach(function(id){$('#'+id).addEventListener('blur',function(){this.value=grp(parseMoney(this.value))})});
+$('#cuotaX').addEventListener('blur',function(){var v=parseMoney(this.value);this.value=v>0?grp(v):''});
+var AUTOX=['monto','tasa','ttasa','base','plazo','fdes','fprim'];
+function diffPlan(id,q){var v=getv(id),d=q[id];if(id==='tasa'||id==='ttasa')return Math.abs(toNA(parseRate(getv('tasa')),getv('ttasa'))-parseRate(q.tasa))>1e-6;if(id==='base')return v!==(d||'dias');if(id==='fdes'||id==='fprim')return v!==d;return parseMoney(v)!==parseMoney(d)}
+IDS.forEach(function(id){
+  var f=function(){
+    var pl=(curSim()||{}).plan;
+    if(pl&&AUTOX.indexOf(id)>=0&&parseMoney($('#cuotaX').value)===parseMoney(pl.p.cuotaX)&&diffPlan(id,pl.p))$('#cuotaX').value='';
+    refresh();
+  };
+  $('#'+id).addEventListener('input',f);$('#'+id).addEventListener('change',f);
+});
+document.addEventListener('click',function(e){
+  var t=e.target.closest?e.target.closest('[data-act]'):null;if(!t)return;
+  var a=t.getAttribute('data-act'),s=t.getAttribute('data-s'),id=t.getAttribute('data-id'),k;
+  if(a==='tab'){showTab(t.getAttribute('data-tab'))}
+  else if(a==='toggle'){k=+t.getAttribute('data-k');R[s][k].paid=!R[s][k].paid;refresh()}
+  else if(a==='markDue'){var now=new Date(),today=utc(now.getFullYear(),now.getMonth(),now.getDate());for(k=1;k<=P.plazo;k++)if(P.dates[k]<=today)R[s][k].paid=true;refresh()}
+  else if(a==='fillGap'){gapsOf(s).forEach(function(q){R[s][q].paid=true});refresh()}
+  else if(a==='goalMake'){goalMake(s,t.getAttribute('data-m'))}
+  else if(a==='clearAll'){for(k=1;k<=KMAX;k++)R[s][k].paid=false;refresh()}
+  else if(a==='fold'){var fk=t.getAttribute('data-k');OPEN[fk]=!OPEN[fk];t.setAttribute('aria-expanded',OPEN[fk]?'true':'false');var fb=document.getElementById('fold-'+fk);if(fb)fb.hidden=!OPEN[fk]}
+  else if(a==='tipo'){$('#tipo').value=t.getAttribute('data-v');refresh()}
+  else if(a==='pdf'){openPdf()}
+  else if(CLOUD[a]){CLOUD[a](t)}
+  else if(a==='pdfGo'){pdfGo()}
+  else if(a==='closePdf'){closePdf()}
+  else if(a==='newSim'){openSheet()}
+  else if(a==='closeSheet'){closeSheet()}
+  else if(a==='openSim'){activate(id);showTab('gen')}
+  else if(a==='dupSim'){var src=byId(id);var cp=cloneSim(id,true,src.name+' (copia)');persist();DEL=null;renderSims();var el=document.querySelector('.simname[data-id="'+cp.id+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'})}
+  else if(a==='pinSim'){togglePin(id);renderSims()}
+  else if(a==='delSim'){DEL=id;renderSims()}
+  else if(a==='delNo'){DEL=null;renderSims()}
+  else if(a==='delYes'){DEL=null;delSim(id);renderSims()}
+});
+$('#pinBtn').addEventListener('click',function(){togglePin(S.active);if(tab==='sims')renderSims()});
+$('#simname').addEventListener('input',function(){var c=curSim();if(c&&this.value.trim()){c.name=this.value.trim();touch(c);$('#eyebrow').textContent=c.name;schedulePersist()}});
+$('#simname').addEventListener('change',function(){var c=curSim();if(c&&!this.value.trim())this.value=c.name});
+$('#v-sims').addEventListener('input',function(e){
+  var t=e.target;if(!t.classList.contains('simname'))return;
+  var x=byId(t.getAttribute('data-id'));if(!x||!t.value.trim())return;
+  x.name=t.value.trim();touch(x);if(x.id===S.active)$('#simname').value=x.name;schedulePersist();
+});
+$('#v-sims').addEventListener('change',function(e){var t=e.target;if(!t.classList.contains('simname'))return;var x=byId(t.getAttribute('data-id'));if(x&&!t.value.trim())t.value=x.name});
+$('#sheetForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var nm=$('#nsName').value.trim()||('Simulación '+(S.sims.length+1));
+  var sim=newSim(nm,$('#nsBase').value);sim.p.tipo=$('#nsTipo').value;closeSheet();activate(sim.id);showTab('params');
+});
+$('#nsBase').addEventListener('change',function(){$('#nsTipo').value=this.value==='ejemplo'?'sub':(getv('tipo')==='simple'?'simple':'sub')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('#sheet').hidden)closeSheet();if(!$('#pdfSheet').hidden)closePdf();if(!$('#cloudSheet').hidden)CLOUD.closeCloud()}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')persist()});
+window.addEventListener('pagehide',persist);
+['v-otr','v-tit'].forEach(function(id){
+  $('#'+id).addEventListener('change',function(e){
+    var t=e.target,s=t.getAttribute('data-s'),gs=t.getAttribute('data-goal');
+    if(gs){GOAL[gs]=+t.value;$('#gr-'+gs).innerHTML=goalRes(gs,goalNext(gs),GOAL[gs]);return}
+    if(!s)return;
+    var k=+t.getAttribute('data-k'),f=t.getAttribute('data-f'),v=parseMoney(t.value);
+    if(f==='fab'){
+      var bad=t.value&&t.value!==isoD(P.dates[k])&&!abDate(P,{fab:t.value},k);
+      R[s][k].fab=bad?'':t.value;if(bad)t.value='';refresh();t.parentNode.querySelector('small').classList.toggle('neg',!!bad);return;
+    }
+    R[s][k][f]=v>0?grp(v):'';t.value=R[s][k][f];
+    if(f==='abono'&&!R[s][k].abono){R[s][k].fab='';t.closest('.cin').querySelector('[data-f="fab"]').value=''}
+    refresh();
+  });
+});
+
+initStore();
+loadSim(curSim());
+pinUI();saveUI();
+showTab(S.sims.length>1?'sims':'params');
+cloudInit();
+})();
+</script>
+
+
+</body></html>
+</body>
+</html>
